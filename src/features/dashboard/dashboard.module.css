@@ -1,0 +1,491 @@
+.dashboard {
+  --dashboard-paper: #fbf8f2;
+  --dashboard-line: #e8dfd2;
+  --dashboard-soft: #fdfaf5;
+  display: grid;
+  gap: 1.05rem;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  background: var(--dashboard-paper);
+  border: 1px solid var(--dashboard-line);
+  border-radius: 14px;
+}
+
+.scope,
+.date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.header h1 {
+  margin-block: 0.22rem;
+}
+
+.scope svg,
+.date svg,
+.zone svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.summary {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.summaryGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.summaryItem {
+  display: grid;
+  align-content: start;
+  gap: 0.28rem;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.summaryItem:hover {
+  border-color: var(--primary);
+  background: var(--dashboard-soft);
+}
+
+.summaryItem strong {
+  color: var(--brand-navy);
+  font-size: 1.85rem;
+  font-weight: 710;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.13;
+}
+
+.summaryIcons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--primary);
+}
+
+.summaryIcons span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--pale-teal);
+}
+
+.summaryItem:nth-child(3) .summaryIcons span {
+  background: var(--warning-surface);
+  color: var(--warning-text);
+}
+
+.unscheduled,
+.activityLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  justify-self: start;
+  padding: 0.15rem 0.1rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.16rem;
+}
+
+.unscheduled span {
+  color: var(--muted);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2.65fr) minmax(220px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.workspace > :only-child {
+  grid-column: 1 / -1;
+}
+
+.schedule,
+.activity,
+.clinical {
+  min-width: 0;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.scheduleHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.95rem 1rem 0.65rem;
+}
+
+.scheduleHeader h2,
+.asideHeader h2,
+.clinical h2 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.scheduleHeader h2 {
+  font-size: 1.15rem;
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin: 0.12rem 0 0;
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 7px;
+  background: var(--dashboard-soft);
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.secondaryLink:hover {
+  border-color: var(--primary);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0 1rem 0.8rem;
+}
+
+.filters label {
+  display: grid;
+  gap: 0.18rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.filters select {
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+}
+
+.clearFilters {
+  min-height: 40px;
+  padding-inline: 0.5rem;
+  border: 0;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.columnLabels,
+.appointment {
+  display: grid;
+  grid-template-columns:
+    70px minmax(82px, 1.2fr) minmax(80px, 1fr) minmax(75px, auto)
+    minmax(70px, auto);
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.52rem 1rem;
+}
+
+.columnLabels {
+  border-block: 1px solid var(--dashboard-line);
+  background: var(--dashboard-paper);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.appointments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appointment + .appointment {
+  border-top: 1px solid var(--dashboard-line);
+}
+
+.appointment {
+  min-height: 59px;
+}
+
+.appointment:hover {
+  background: var(--dashboard-soft);
+}
+
+.time {
+  color: var(--brand-navy);
+  font-size: 0.82rem;
+  font-weight: 690;
+  font-variant-numeric: tabular-nums;
+}
+
+.patient {
+  display: flex;
+  justify-content: start;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0.25rem 0.15rem;
+  border: 0;
+  color: var(--primary);
+  text-align: start;
+  font-weight: 700;
+}
+
+.patient span,
+.doctor {
+  overflow-wrap: anywhere;
+}
+
+.patient svg {
+  flex-shrink: 0;
+}
+
+.doctor {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.checkIn {
+  min-height: 36px;
+  white-space: nowrap;
+  padding-inline: 0.55rem;
+  border: 1px solid var(--dashboard-line);
+  color: var(--primary);
+  font-size: 0.79rem;
+  font-weight: 650;
+}
+
+.checkIn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--pale-teal);
+}
+
+.scheduleFeedback {
+  padding: 0.15rem 1rem 0.9rem;
+}
+
+.sidebar {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.activity,
+.clinical {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 0.9rem;
+}
+
+.asideHeader p,
+.activityItems p {
+  margin: 0.12rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.activityItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activityItems li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.58rem;
+  padding: 0.6rem 0;
+}
+
+.activityItems li + li {
+  border-top: 1px solid var(--dashboard-line);
+}
+
+.activityItems svg {
+  flex-shrink: 0;
+  color: var(--primary);
+  margin-top: 0.1rem;
+}
+
+.activityItems strong {
+  color: var(--brand-navy);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.clinical button {
+  justify-content: start;
+  font-size: 0.84rem;
+  text-align: start;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--pale-teal);
+  color: var(--brand-navy);
+}
+
+.notice a {
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+@media (max-width: 1070px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .header {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .headerActions {
+    width: 100%;
+  }
+
+  .headerActions button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .summaryItem {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    column-gap: 0.42rem;
+    min-height: 50px;
+    padding: 0.45rem 1.15rem 0.45rem 0.55rem;
+  }
+
+  .summaryItem strong {
+    font-size: 1.4rem;
+  }
+
+  .summaryIcons {
+    position: absolute;
+    inset-block-start: 0.4rem;
+    inset-inline-end: 0.34rem;
+  }
+
+  .summaryIcons span {
+    display: none;
+  }
+
+  .summaryIcons svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .filters label {
+    flex: 1 1 100px;
+  }
+
+  .columnLabels {
+    display: none;
+  }
+
+  .appointments {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .appointment,
+  .appointment + .appointment {
+    grid-template-areas:
+      "time status"
+      "patient patient"
+      "doctor action";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.24rem 0.45rem;
+    border: 1px solid var(--dashboard-line);
+    border-radius: 8px;
+    padding: 0.45rem 0.6rem;
+  }
+
+  .time {
+    grid-area: time;
+  }
+
+  .status {
+    grid-area: status;
+  }
+
+  .patient {
+    grid-area: patient;
+    min-height: 34px;
+  }
+
+  .doctor {
+    grid-area: doctor;
+  }
+
+  .checkIn {
+    grid-area: action;
+    min-height: 40px;
+  }
+}

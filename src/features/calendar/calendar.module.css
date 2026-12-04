@@ -1,0 +1,445 @@
+.calendar {
+  --schedule-paper: #fbf8f2;
+  --schedule-line: #e9e1d4;
+  --schedule-today: #f5eee2;
+  --schedule-weekend: #fdfbf7;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--schedule-line);
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.controls,
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 0.9rem 1.2rem;
+}
+
+.controls {
+  background: var(--schedule-paper);
+  border-bottom: 1px solid var(--schedule-line);
+}
+
+.dateControls,
+.filters,
+.navigation,
+.views {
+  display: flex;
+  align-items: center;
+}
+
+.dateControls,
+.filters {
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.navigation {
+  gap: 0.25rem;
+}
+
+.navigation button {
+  padding-inline: 0.55rem;
+  min-width: 38px;
+}
+
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.81rem;
+  font-weight: 650;
+}
+
+.control input,
+.control select {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.85rem;
+}
+
+.views {
+  gap: 0.225rem;
+  padding: 0.2rem;
+  border: 1px solid var(--schedule-line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.views button {
+  border-color: transparent;
+  min-width: 55px;
+  min-height: 36px;
+  color: var(--muted);
+  padding-inline: 0.8rem;
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--surface);
+  font-weight: 700;
+}
+
+.period {
+  padding-block: 0.85rem 0.3rem;
+}
+
+.period h2,
+.timezone {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.period h2 {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 700;
+}
+
+.period h2 svg,
+.timezone svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.period p,
+.timezone {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.period p {
+  margin-block: 0.2rem 0;
+}
+
+.timezone {
+  margin: 0;
+  padding: 0.15rem 1.2rem 0.8rem;
+  border-bottom: 1px solid var(--schedule-line);
+}
+
+.feedback {
+  padding: 0.9rem 1.2rem;
+}
+
+.scrollGrid {
+  max-width: 100%;
+  overflow: auto;
+}
+
+.scrollGrid:focus-visible {
+  outline-offset: -3px;
+}
+
+.weekGrid,
+.monthGrid {
+  display: grid;
+}
+
+.weekGrid {
+  grid-template-columns: 76px repeat(7, minmax(115px, 1fr));
+  min-width: 881px;
+}
+
+.monthGrid {
+  grid-template-columns: repeat(7, minmax(104px, 1fr));
+  min-width: 728px;
+}
+
+.columnHeader,
+.hourLabel,
+.timeCell,
+.monthCell {
+  min-width: 0;
+  border-inline-end: 1px solid var(--schedule-line);
+  border-block-end: 1px solid var(--schedule-line);
+}
+
+.columnHeader {
+  display: grid;
+  align-items: center;
+  background: var(--schedule-paper);
+  color: var(--muted);
+  text-align: center;
+  font-weight: 700;
+}
+
+.monthGrid > .columnHeader {
+  min-height: 40px;
+  font-size: 0.8rem;
+}
+
+.columnHeader[data-current="true"],
+.monthCell[data-current="true"] {
+  background: var(--schedule-today);
+}
+
+.dayHeading {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  gap: 0.2rem;
+  background: transparent;
+  font-size: 0.77rem;
+  padding: 0.4rem;
+}
+
+.dayHeading[data-selected="true"] {
+  box-shadow: inset 0 -2px var(--primary);
+}
+
+.dayHeading strong,
+.monthDay {
+  display: grid;
+  width: 28px;
+  min-height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--brand-navy);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dayHeading[aria-current="date"] strong,
+.monthDay[aria-current="date"] {
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.hourLabel {
+  padding: 0.7rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-align: end;
+  color: var(--muted);
+  background: var(--schedule-paper);
+}
+
+.timeCell {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-height: 59px;
+  padding: 0.35rem;
+}
+
+.openSlot {
+  min-height: 43px;
+  width: 100%;
+  color: var(--primary);
+  border: 1px dashed var(--border);
+  background: transparent;
+  padding: 0.3rem 0.6rem;
+}
+
+.openSlot:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--pale-teal);
+}
+
+.appointment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem 0.5rem;
+  width: 100%;
+  min-width: 0;
+  background: var(--pale-teal);
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--primary);
+  border-radius: 7px;
+  padding: 0.45rem 0.5rem;
+  text-align: start;
+}
+
+.appointment[data-status="Waiting"] {
+  border-inline-start-color: var(--brand-coral);
+  background: var(--warning-surface);
+}
+
+.appointment[data-status="Checked in"] {
+  border-inline-start-color: var(--brand-navy);
+  background: var(--info-surface);
+}
+
+.appointment[data-status="Cancelled"] {
+  border-inline-start-color: var(--muted);
+  background: var(--disabled-surface);
+}
+
+.appointment:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.patient {
+  color: var(--brand-navy);
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cardTime {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 0.73rem;
+  white-space: nowrap;
+}
+
+.weekGrid .appointment,
+.monthGrid .appointment {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+}
+
+.dayAgenda {
+  display: grid;
+}
+
+.agendaRow {
+  display: grid;
+  grid-template-columns: 87px minmax(0, 1fr);
+}
+
+.agendaRow .timeCell {
+  border-inline-end: 0;
+  padding-inline: 0.55rem;
+}
+
+.agendaRow .openSlot {
+  justify-content: flex-start;
+}
+
+.agendaRow .appointment {
+  min-height: 44px;
+}
+
+.monthCell {
+  display: grid;
+  align-content: start;
+  justify-items: stretch;
+  gap: 0.25rem;
+  min-height: 96px;
+  padding: 0.35rem;
+}
+
+.monthCell[data-outside="true"] {
+  background: var(--schedule-weekend);
+}
+
+.monthCell[data-outside="true"] .monthDay {
+  color: var(--muted);
+}
+
+.monthDay {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.monthDay[data-selected="true"] {
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.more {
+  justify-content: flex-start;
+  padding: 0.25rem 0.45rem;
+  min-height: 28px;
+  border: 0;
+  color: var(--primary);
+  font-size: 0.75rem;
+}
+
+.unscheduled {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.95rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.unscheduled p {
+  margin-block: 0.15rem 0;
+  font-size: 0.85rem;
+}
+
+.unscheduledList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: 0.5rem;
+}
+
+.detailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.detailHeader h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .controls,
+  .period,
+  .timezone {
+    padding-inline: 0.7rem;
+  }
+
+  .controls {
+    gap: 0.65rem;
+  }
+
+  .dateControls {
+    gap: 0.45rem;
+  }
+
+  .dateControls .control {
+    flex-basis: 100%;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .filters .control {
+    flex: 1 1 110px;
+    display: grid;
+  }
+
+  .views {
+    flex: 1 1 100%;
+  }
+
+  .views button {
+    flex: 1;
+  }
+
+  .agendaRow {
+    grid-template-columns: 69px minmax(0, 1fr);
+  }
+}
+
+.todayTag {
+  color: var(--primary);
+  background: var(--pale-teal);
+  border-radius: 999px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

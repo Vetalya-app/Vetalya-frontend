@@ -1,0 +1,955 @@
+openapi: 3.0.3
+info:
+  title: Vetalya frontend integration (proposed)
+  version: 0.1.0-proposed
+  description: >-
+    This is a frontend proposal. The endpoints require backend approval and implementation. Record fields are
+    demo metadata. Dedicated clinical, payment and caregiver-release contracts remain future work.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Proposed local Spring Boot base URL
+security:
+  - sessionCookie: []
+  - bearerToken: []
+paths:
+  /session:
+    get:
+      operationId: getSession
+      summary: Get current session and authorized memberships
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /organizations/{organizationId}/locations/{locationId}/records/{resource}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+      - name: locationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+      - name: resource
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+            - appointments
+            - consultations
+            - prescriptions
+            - billing
+            - scheduling
+    get:
+      operationId: listLocationRecords
+      summary: List permitted records within this scope
+      description: >-
+        Appointment records carry values.time as HH:mm in Asia/Kolkata. When available, values.date carries
+        the local date as YYYY-MM-DD. Legacy time-only records omit values.date and remain readable.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: sortField
+          in: query
+          schema:
+            type: string
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordPage"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createLocationRecord
+      summary: Create a permitted record in this scope
+      description: >-
+        Write is subject to scope, role, resource rules, and entitlement. Read-only resources reject writes.
+        New appointments require values.date as YYYY-MM-DD and values.time as HH:mm, interpreted in Asia/Kolkata.
+      parameters:
+        - name: resource
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - appointments
+              - consultations
+              - prescriptions
+              - billing
+              - scheduling
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordCreate"
+      responses:
+        "201":
+          description: Record created
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /organizations/{organizationId}/locations/{locationId}/records/{resource}/{recordId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+      - name: locationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+      - name: resource
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+            - appointments
+            - consultations
+            - prescriptions
+            - billing
+            - scheduling
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+    patch:
+      operationId: updateLocationRecord
+      summary: Update a permitted record at its expected revision
+      description: >-
+        Stale revisions return 409. For appointments, omission of values.date preserves the saved date or
+        the existing unscheduled state. A supplied date follows YYYY-MM-DD in Asia/Kolkata. Clinical issuance,
+        amendments, audit writes and release are outside the generic update operation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordUpdate"
+      responses:
+        "200":
+          description: Record updated
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /organizations/{organizationId}/records/{resource}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+      - name: resource
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+            - patients
+            - team
+            - services
+            - notifications
+            - profile
+            - verification
+            - subscription-plans
+    get:
+      operationId: listOrganizationRecords
+      summary: List permitted records within this scope
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: sortField
+          in: query
+          schema:
+            type: string
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordPage"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createOrganizationRecord
+      summary: Create a permitted record in this scope
+      description: Write is subject to scope, role, resource rules, and entitlement. Read-only resources reject writes.
+      parameters:
+        - name: resource
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - patients
+              - team
+              - services
+              - notifications
+              - profile
+              - verification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordCreate"
+      responses:
+        "201":
+          description: Record created
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /organizations/{organizationId}/records/{resource}/{recordId}:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+      - name: resource
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+            - patients
+            - team
+            - services
+            - notifications
+            - profile
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+    patch:
+      operationId: updateOrganizationRecord
+      summary: Update a permitted record at its expected revision
+      description: >-
+        Stale revisions return 409. Clinical issuance, amendments, audit writes and release are outside the
+        generic update operation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordUpdate"
+      responses:
+        "200":
+          description: Record updated
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /platform/records/{resource}:
+    parameters:
+      - name: resource
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+            - organizations
+            - veterinarians
+            - plans
+            - coupons
+            - audit
+    get:
+      operationId: listPlatformRecords
+      summary: List permitted records within this scope
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: sortField
+          in: query
+          schema:
+            type: string
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+      responses:
+        "200":
+          description: Successful response
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecordPage"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createPlatformRecord
+      summary: Create a permitted record in this scope
+      description: Write is subject to scope, role, resource rules, and entitlement. Read-only resources reject writes.
+      parameters:
+        - name: resource
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - organizations
+              - veterinarians
+              - plans
+              - coupons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordCreate"
+      responses:
+        "201":
+          description: Record created
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /platform/records/{resource}/{recordId}:
+    parameters:
+      - name: resource
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+            - organizations
+            - veterinarians
+            - plans
+            - coupons
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+    patch:
+      operationId: updatePlatformRecord
+      summary: Update a permitted record at its expected revision
+      description: >-
+        Stale revisions return 409. Clinical issuance, amendments, audit writes and release are outside the
+        generic update operation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordUpdate"
+      responses:
+        "200":
+          description: Record updated
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /organizations/{organizationId}/files:
+    parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+    post:
+      operationId: uploadOrganizationFile
+      summary: Upload an organization file after policy approval
+      description: >-
+        The future service must validate allowed content and size, quarantine uploads, and authorize downloads
+        separately.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Successful response
+          headers:
+            X-Correlation-ID:
+              description: Request reference for support and observability.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - filename
+                properties:
+                  id:
+                    type: string
+                    minLength: 1
+                    description: Opaque identifier. Preserve it without parsing.
+                  filename:
+                    type: string
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+        "500":
+          $ref: "#/components/responses/Problem"
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: VETALYA_SESSION
+      description: Proposed cookie name. Confirm cookie and CSRF contract with backend.
+    bearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Problem:
+      description: Proposed RFC 9457 Problem Details
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Role:
+      type: string
+      enum:
+        - PLATFORM_ADMIN
+        - ORGANIZATION_ADMIN
+        - CLINIC_MANAGER
+        - VETERINARIAN
+        - RECEPTIONIST
+        - VETERINARY_ASSISTANT
+    Location:
+      type: object
+      required:
+        - id
+        - name
+        - city
+      properties:
+        id:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+        name:
+          type: string
+        city:
+          type: string
+    Membership:
+      type: object
+      required:
+        - organizationId
+        - name
+        - role
+        - locations
+        - subscription
+      properties:
+        organizationId:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+        name:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Location"
+          minItems: 1
+        subscription:
+          type: string
+          enum:
+            - trial
+            - active
+            - expired
+    Session:
+      type: object
+      required:
+        - user
+        - memberships
+      properties:
+        user:
+          type: object
+          required:
+            - id
+            - name
+          properties:
+            id:
+              type: string
+              minLength: 1
+              description: Opaque identifier. Preserve it without parsing.
+            name:
+              type: string
+        platformRole:
+          type: string
+          enum:
+            - PLATFORM_ADMIN
+        memberships:
+          type: array
+          items:
+            $ref: "#/components/schemas/Membership"
+    Record:
+      type: object
+      required:
+        - id
+        - revision
+        - values
+      properties:
+        id:
+          type: string
+          minLength: 1
+          description: Opaque identifier. Preserve it without parsing.
+        revision:
+          type: integer
+          minimum: 1
+        values:
+          type: object
+          properties:
+            date:
+              type: string
+              format: date
+              description: Local appointment date in Asia/Kolkata when applicable to this record.
+          additionalProperties:
+            type: string
+            maxLength: 250
+          example:
+            date: "2026-12-04"
+            time: "09:00"
+            patient: Bruno
+            caregiver: Demo caregiver
+            doctor: Dr. Mehta
+            service: Check-up
+            status: Confirmed
+    RecordCreate:
+      type: object
+      required:
+        - values
+      properties:
+        values:
+          type: object
+          properties:
+            date:
+              type: string
+              format: date
+              description: Local appointment date in Asia/Kolkata when applicable to this record.
+          additionalProperties:
+            type: string
+            maxLength: 250
+          example:
+            date: "2026-12-04"
+            time: "09:00"
+            patient: Bruno
+            caregiver: Demo caregiver
+            doctor: Dr. Mehta
+            service: Check-up
+            status: Confirmed
+    RecordUpdate:
+      type: object
+      required:
+        - values
+        - revision
+      properties:
+        values:
+          type: object
+          properties:
+            date:
+              type: string
+              format: date
+              description: Local appointment date in Asia/Kolkata when applicable to this record.
+          additionalProperties:
+            type: string
+            maxLength: 250
+          example:
+            date: "2026-12-04"
+            time: "09:00"
+            patient: Bruno
+            caregiver: Demo caregiver
+            doctor: Dr. Mehta
+            service: Check-up
+            status: Confirmed
+        revision:
+          type: integer
+          minimum: 1
+    RecordPage:
+      type: object
+      required:
+        - items
+        - total
+        - page
+        - pageSize
+        - statuses
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Record"
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        statuses:
+          type: array
+          items:
+            type: string
+    Problem:
+      type: object
+      required:
+        - title
+        - status
+        - code
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+        correlationId:
+          type: string
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            time: Enter a time in HH:MM format.

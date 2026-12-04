@@ -1,0 +1,15 @@
+# Acceptance criteria
+
+| Given                                         | When                                                | Then                                                                                        | Evidence                                        |
+| --------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| A clean checkout with the supported Node line | The developer installs dependencies and runs checks | Formatting, lint, strict types, unit and integration tests and the production build succeed | CI job and local command logs                   |
+| A demo user with two memberships              | The user changes organization                       | The second tenant's list replaces the first tenant's list                                   | Cross-tenant browser and repository cases       |
+| A user with permission to edit patients       | A valid fictional patient is saved                  | It appears in the directory and remains after reload                                        | Browser case                                    |
+| A confirmed appointment                       | A permitted user checks in the patient              | The saved record displays the checked-in status with a new revision                         | Browser and repository cases                    |
+| An issued fictional record                    | An edit is attempted                                | The repository rejects the change and the UI keeps the record read-only                     | Rules, repository and UI cases                  |
+| A demo subscription is expired                | A user reads or attempts a write                    | Authorized reads work and writes are blocked                                                | Repository and browser cases                    |
+| The account has only clinic permissions       | The user opens a platform path                      | The application shows a restricted state and exposes no platform records                    | Browser route check and service permission test |
+| An unknown path                               | A browser requests that path                        | The result is a 404 with a way back to the product                                          | Browser route check                             |
+| A current page fails to load data             | The API sends a recoverable error                   | The user gets actionable feedback and can retry a read                                      | API and screen cases                            |
+
+The release checklist links to code, test and product evidence. A proposed or partially implemented screen may have acceptance criteria, but it remains incomplete until its normal entry points and exceptional states satisfy them. Check responsive behavior, keyboard access and focus separately from screenshots.

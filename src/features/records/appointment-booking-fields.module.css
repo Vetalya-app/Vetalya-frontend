@@ -1,0 +1,13 @@
+.summary {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--pale-teal);
+  border-radius: var(--radius);
+  color: var(--secondary);
+}
+
+.summary small {
+  color: var(--muted);
+}

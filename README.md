@@ -30,4 +30,5 @@ npm run test:e2e
 ```
 
 See [implementation status](docs/IMPLEMENTATION_STATUS.md), [architecture](docs/architecture/FRONTEND_ARCHITECTURE.md), [scope](docs/product/MVP_SCOPE.md), [screen specifications](docs/screens/SCREEN_INDEX.md), and [environment configuration](docs/deployment/ENVIRONMENT_CONFIGURATION.md).
+
 # Vetalya-frontend

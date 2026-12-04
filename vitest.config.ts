@@ -1,0 +1,15 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
+  esbuild: { jsx: "automatic" },
+  test: {
+    include: ["tests/{unit,integration}/**/*.{test,spec}.{ts,tsx}"],
+    restoreMocks: true,
+    unstubGlobals: true,
+    clearMocks: true,
+  },
+});

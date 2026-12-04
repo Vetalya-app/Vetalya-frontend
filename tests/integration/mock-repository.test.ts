@@ -1,0 +1,327 @@
+// @vitest-environment jsdom
+import { expect, it } from "vitest";
+import { initialValues } from "@/features/records/record-rules";
+import type { RequestScope } from "@/lib/auth/session";
+import { createMockRepository } from "@/mocks/repository";
+
+const main = {
+  kind: "workspace",
+  organizationId: "green-paws",
+  locationId: "pune-main",
+  role: "ORGANIZATION_ADMIN",
+  subscription: "trial",
+} as const satisfies RequestScope;
+const solo = {
+  ...main,
+  organizationId: "solo-practice",
+  locationId: "mumbai-main",
+} as const;
+const platform = {
+  kind: "platform",
+  role: "PLATFORM_ADMIN",
+} as const satisfies RequestScope;
+const patient = {
+  ...initialValues("patients"),
+  pet: "Maple",
+  speciesBreed: "Dog / Indie",
+  caregiver: "Demo caregiver",
+};
+
+it("isolates fixture identities and keeps writes inside the selected organization", async () => {
+  const repository = createMockRepository(newStorage());
+  const green = await repository.list("patients", main);
+  const mumbai = await repository.list("patients", solo);
+  expect(green.items.some(({ values }) => values.pet === "Bruno")).toBe(true);
+  expect(mumbai.items.map(({ values }) => values.pet)).toEqual(["Pepper"]);
+
+  const foreign = green.items[0]!;
+  await expect(
+    repository.write("patients", solo, {
+      kind: "update",
+      id: foreign.id,
+      revision: foreign.revision,
+      values: patient,
+    }),
+  ).rejects.toMatchObject({
+    status: 404,
+    code: "NOT_FOUND",
+  });
+  await repository.write("patients", solo, { kind: "create", values: patient });
+  await expect(
+    repository.list("patients", main, { search: "Maple" }),
+  ).resolves.toMatchObject({ total: 0 });
+  await expect(
+    repository.list("patients", solo, { search: "Maple" }),
+  ).resolves.toMatchObject({ total: 1 });
+});
+
+it("uses the location when listing appointments and applies search, sort and pagination", async () => {
+  const repository = createMockRepository(newStorage());
+  const primary = await repository.list("appointments", main, {
+    status: "Confirmed",
+    sort: { field: "time", direction: "desc" },
+    pageSize: 1,
+  });
+
+  expect(primary).toMatchObject({
+    total: 2,
+    pageSize: 1,
+    items: [{ values: { time: "11:00" } }],
+  });
+  await expect(
+    repository.list("appointments", { ...main, locationId: "pune-east" }),
+  ).resolves.toMatchObject({ total: 0 });
+  await expect(
+    repository.list("patients", { ...main, locationId: "mumbai-main" }),
+  ).rejects.toMatchObject({ status: 403, code: "INVALID_SCOPE" });
+});
+
+it("blocks unauthorized writes and retains reads under subscription expiry", async () => {
+  const repository = createMockRepository(newStorage());
+  await expect(
+    repository.write(
+      "patients",
+      { ...main, role: "VETERINARY_ASSISTANT" },
+      { kind: "create", values: patient },
+    ),
+  ).rejects.toMatchObject({ status: 403, code: "FORBIDDEN" });
+  await expect(
+    repository.list("patients", main, {}, "expired"),
+  ).resolves.toMatchObject({ total: expect.any(Number) });
+  await expect(
+    repository.write(
+      "patients",
+      main,
+      { kind: "create", values: patient },
+      "expired",
+    ),
+  ).rejects.toMatchObject({ status: 403, code: "SUBSCRIPTION_EXPIRED" });
+  await expect(repository.list("admin/audit", main)).rejects.toMatchObject({
+    status: 403,
+  });
+});
+
+it("persists a valid check-in and rejects a stale revision", async () => {
+  const repository = createMockRepository(newStorage());
+  const { items } = await repository.list("appointments", main, {
+    status: "Confirmed",
+  });
+  const record = items[0]!;
+  const checkedIn = await repository.write("appointments", main, {
+    kind: "update",
+    id: record.id,
+    revision: record.revision,
+    values: { ...record.values, status: "Checked in" },
+  });
+
+  expect(checkedIn).toMatchObject({
+    values: { status: "Checked in" },
+    revision: record.revision + 1,
+  });
+  await expect(
+    repository.write("appointments", main, {
+      kind: "update",
+      id: record.id,
+      revision: record.revision,
+      values: record.values,
+    }),
+  ).rejects.toMatchObject({ status: 409, code: "REVISION_CONFLICT" });
+});
+
+it("keeps older appointment dates absent until explicitly assigned", async () => {
+  const storage = newStorage();
+  storage.setItem(
+    "vetalya-demo-v1",
+    JSON.stringify({
+      data: {
+        appointments: [
+          [
+            "9:00",
+            "Sample pet",
+            "Sample caregiver",
+            "Dr. Fixture",
+            "Check-up",
+            "Confirmed",
+          ],
+        ],
+      },
+    }),
+  );
+  const repository = createMockRepository(storage);
+  const migrated = (await repository.list("appointments", main)).items[0]!;
+  expect(migrated.values.time).toBe("09:00");
+  expect(migrated.values.date).toBeUndefined();
+
+  const checkedIn = await repository.write("appointments", main, {
+    kind: "update",
+    id: migrated.id,
+    revision: migrated.revision,
+    values: { status: "Checked in" },
+  });
+  expect(checkedIn.values.date).toBeUndefined();
+  expect(checkedIn.values.patient).toBe("Sample pet");
+
+  const reloaded = createMockRepository(storage);
+  const scheduled = await reloaded.write("appointments", main, {
+    kind: "update",
+    id: checkedIn.id,
+    revision: checkedIn.revision,
+    values: { date: "2027-04-14" },
+  });
+  expect(scheduled.values.status).toBe("Checked in");
+
+  const persisted = (
+    await createMockRepository(storage).list("appointments", main)
+  ).items[0];
+  expect(persisted?.values).toMatchObject({
+    date: "2027-04-14",
+    time: "09:00",
+  });
+});
+
+it("persists a new booking date and keeps it through a partial status update", async () => {
+  const storage = newStorage();
+  const repository = createMockRepository(storage);
+  const record = await repository.write("appointments", main, {
+    kind: "create",
+    values: {
+      date: "2027-04-14",
+      time: "13:40",
+      patient: "Sample pet",
+      caregiver: "Sample caregiver",
+      doctor: "Dr. Fixture",
+      service: "Check-up",
+      status: "Confirmed",
+    },
+  });
+
+  const reloaded = createMockRepository(storage);
+  const checkedIn = await reloaded.write("appointments", main, {
+    kind: "update",
+    id: record.id,
+    revision: record.revision,
+    values: { status: "Checked in" },
+  });
+  expect(checkedIn.values).toMatchObject({
+    date: "2027-04-14",
+    time: "13:40",
+    status: "Checked in",
+  });
+  await expect(
+    reloaded.write("appointments", main, {
+      kind: "update",
+      id: checkedIn.id,
+      revision: checkedIn.revision,
+      values: { date: "" },
+    }),
+  ).rejects.toMatchObject({
+    status: 422,
+    fieldErrors: { date: "Enter a date." },
+  });
+});
+
+it("edits consultation drafts and refuses edits to an issued prescription", async () => {
+  const repository = createMockRepository(newStorage());
+  const consultations = await repository.list("consultations", main, {
+    status: "Draft",
+  });
+  const draft = consultations.items[0]!;
+  await expect(
+    repository.write("consultations", main, {
+      kind: "update",
+      id: draft.id,
+      revision: draft.revision,
+      values: { ...draft.values, reason: "Fictional follow-up" },
+    }),
+  ).resolves.toMatchObject({
+    values: { reason: "Fictional follow-up", status: "Draft" },
+  });
+
+  const prescriptions = await repository.list("prescriptions", main, {
+    status: "Issued",
+  });
+  const issued = prescriptions.items[0]!;
+  await expect(
+    repository.write("prescriptions", main, {
+      kind: "update",
+      id: issued.id,
+      revision: issued.revision,
+      values: { ...issued.values, status: "Draft" },
+    }),
+  ).rejects.toMatchObject({ status: 409, code: "CLINICAL_RECORD_LOCKED" });
+});
+
+it("imports compatible legacy data and resets to fixtures without reimporting", async () => {
+  const storage = newStorage();
+  storage.setItem(
+    "vetalya-demo-v1",
+    JSON.stringify({
+      data: {
+        patients: [["Maple", "Dog / Indie", "Demo caregiver", "", "Active"]],
+      },
+    }),
+  );
+  const repository = createMockRepository(storage);
+
+  await expect(repository.list("patients", main)).resolves.toMatchObject({
+    total: 1,
+    items: [{ values: { pet: "Maple" } }],
+  });
+  repository.reset();
+  await expect(
+    createMockRepository(storage).list("patients", main, { search: "Bruno" }),
+  ).resolves.toMatchObject({ total: 1 });
+  expect(storage.getItem("vetalya-demo-v1")).toContain("Maple");
+});
+
+it("copies a verification submission to the platform queue and retains the review in audit", async () => {
+  const repository = createMockRepository(newStorage());
+  const submission = await repository.write("verification", main, {
+    kind: "create",
+    values: {
+      name: "Dr. Fixture",
+      council: "Demo council",
+      registration: "DEMO-VERIFY-01",
+      qualification: "Fictional qualification",
+      status: "Pending",
+    },
+  });
+  const queued = await repository.list("admin/veterinarians", platform, {
+    search: "DEMO-VERIFY-01",
+  });
+  const review = queued.items[0]!;
+  expect(review.id).toBe(submission.id);
+  await repository.write("admin/veterinarians", platform, {
+    kind: "update",
+    id: review.id,
+    revision: review.revision,
+    values: { ...review.values, status: "Approved" },
+  });
+
+  await expect(
+    repository.list("verification", main, { search: "DEMO-VERIFY-01" }),
+  ).resolves.toMatchObject({
+    items: [{ values: { status: "Approved" } }],
+  });
+  await expect(
+    repository.list("admin/audit", platform, { search: "DEMO-VERIFY-01" }),
+  ).resolves.toMatchObject({ total: 1 });
+});
+
+function newStorage(): Storage {
+  const entries = new Map<string, string>();
+  return {
+    get length() {
+      return entries.size;
+    },
+    clear: () => entries.clear(),
+    getItem: (key) => entries.get(key) ?? null,
+    key: (index) => [...entries.keys()][index] ?? null,
+    removeItem: (key) => {
+      entries.delete(key);
+    },
+    setItem: (key, value) => {
+      entries.set(key, value);
+    },
+  };
+}
