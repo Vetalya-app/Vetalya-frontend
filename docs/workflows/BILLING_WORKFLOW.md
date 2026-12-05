@@ -2,6 +2,8 @@
 
 The billing directory tracks fictional invoice metadata in INR. Line items, GST validation, transactional payment recording, outstanding balances and receipt generation are proposed. The frontend refactor does not connect a payment gateway.
 
+The [Pet chart](PET_CHART.md) shows linked invoice metadata to viewers with `billing.read` in the active location. Authenticated payment processing, tax decisions and third-party settlement require the approved backend workflow.
+
 ```mermaid
 flowchart LR
   A["Choose pet, location and services"] --> B["Build invoice draft in INR"]

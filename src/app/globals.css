@@ -203,7 +203,7 @@
 .side-footer a:hover {
   background: var(--sidebar-surface);
 }
-.side-navigation a[aria-current="page"] {
+.side-navigation a[aria-current] {
   background: var(--pale-teal);
   color: var(--brand-navy);
   font-weight: 700;
@@ -682,7 +682,7 @@ dt {
   }
 }
 
-.side-navigation a[aria-current="page"]:focus-visible {
+.side-navigation a[aria-current]:focus-visible {
   outline-color: var(--brand-navy);
 }
 

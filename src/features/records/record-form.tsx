@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
+import { useRef, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Dialog } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/structure";
+import { prescriptionDraftFields } from "@/contracts/pet-chart";
 import type {
   RecordValues,
   ResourceId,
@@ -12,39 +15,84 @@ import type {
 } from "@/contracts/records";
 import { ApiError } from "@/lib/api/api-error";
 import { appointmentToday } from "@/lib/formatting/appointment-date";
+import { useWorkspace } from "@/providers/workspace-provider";
 import { AppointmentBookingFields } from "./appointment-booking-fields";
 import { initialValues, validationErrors } from "./record-rules";
 import { resources } from "./resource-config";
 import { useWriteRecord } from "./use-records";
 
+type PetContext = {
+  id: string;
+  name: string;
+  appointmentId?: string;
+  consultationId?: string;
+  sourceConsultationId?: string;
+};
+
 export function RecordForm({
   resource,
   record,
   defaults,
+  petContext,
+  contextLink,
+  prescriptionHistory,
+  onSaveAndDraftPrescription,
   onSaved,
   onClose,
 }: {
   resource: ResourceId;
   record?: ResourceRecord;
   defaults?: RecordValues;
+  petContext?: PetContext;
+  contextLink?: { href: string; label: string };
+  prescriptionHistory?: ReactNode;
+  onSaveAndDraftPrescription?: (record: ResourceRecord) => void;
   onSaved: (record: ResourceRecord) => void;
   onClose: () => void;
 }) {
   const config = resources[resource];
+  const { isMock } = useWorkspace();
   const mutation = useWriteRecord(resource);
+  const submitting = useRef(false);
   const isAppointment = resource === "appointments";
+  const petName =
+    petContext?.name ?? (record?.values.petId ? record.values.pet : undefined);
+  const linkedPrescription =
+    isMock &&
+    resource === "prescriptions" &&
+    !!(petContext || record?.values.petId);
   const fieldValues =
     record?.values ??
     (isAppointment ? { date: appointmentToday(), ...defaults } : defaults);
   const form = useForm<RecordValues>({
-    defaultValues: initialValues(resource, fieldValues),
+    defaultValues: {
+      ...initialValues(resource, fieldValues),
+      ...(petName === undefined ? {} : { pet: petName }),
+      ...(linkedPrescription
+        ? Object.fromEntries(
+            prescriptionDraftFields.map(({ name }) => [
+              name,
+              fieldValues?.[name] ?? "",
+            ]),
+          )
+        : {}),
+    },
   });
   const { errors, isSubmitting } = form.formState;
   const title = `${record ? "Edit" : "Add"} · ${config.title}`;
 
   function mapFieldErrors(fieldErrors: Record<string, string>) {
     let mapped = false;
-    for (const field of config.fields) {
+    const fields = linkedPrescription
+      ? [
+          ...config.fields,
+          ...prescriptionDraftFields.map((field) => ({
+            ...field,
+            managed: false,
+          })),
+        ]
+      : config.fields;
+    for (const field of fields) {
       const message = fieldErrors[field.name];
       if (!message || field.managed) continue;
       form.setError(field.name, { message }, { shouldFocus: !mapped });
@@ -53,7 +101,12 @@ export function RecordForm({
     return mapped;
   }
 
-  const submit = form.handleSubmit(async (values) => {
+  const submit = form.handleSubmit(async (values, event) => {
+    if (submitting.current) return;
+    const draftAfterSave =
+      event?.nativeEvent instanceof SubmitEvent &&
+      event.nativeEvent.submitter?.getAttribute("value") ===
+        "draft-prescription";
     form.clearErrors();
     const validation = validationErrors(resource, values, record?.values);
     if (Object.keys(validation).length) {
@@ -61,8 +114,19 @@ export function RecordForm({
       return;
     }
 
+    submitting.current = true;
     try {
       const submittedValues = { ...values };
+      if (isMock && petContext && !record) {
+        submittedValues.petId = petContext.id;
+        if (petContext.appointmentId)
+          submittedValues.appointmentId = petContext.appointmentId;
+        if (petContext.consultationId)
+          submittedValues.consultationId = petContext.consultationId;
+        if (petContext.sourceConsultationId)
+          submittedValues.sourceConsultationId =
+            petContext.sourceConsultationId;
+      }
       if (isAppointment && !submittedValues.date?.trim())
         delete submittedValues.date;
       const result = await mutation.mutateAsync(
@@ -75,7 +139,9 @@ export function RecordForm({
             }
           : { kind: "create", values: submittedValues },
       );
-      onSaved(result);
+      if (draftAfterSave && onSaveAndDraftPrescription)
+        onSaveAndDraftPrescription(result);
+      else onSaved(result);
     } catch (error) {
       if (error instanceof ApiError) {
         mapFieldErrors(error.fieldErrors);
@@ -87,12 +153,22 @@ export function RecordForm({
       } else {
         form.setError("root", { message: "The record could not be saved." });
       }
+    } finally {
+      submitting.current = false;
     }
   });
 
   return (
     <Dialog title={title} onClose={onClose} busy={isSubmitting}>
+      {contextLink && (
+        <p>
+          <Link href={contextLink.href}>{contextLink.label}</Link>
+        </p>
+      )}
       <form className="form-grid" noValidate onSubmit={submit}>
+        {prescriptionHistory && (
+          <div className="form-wide">{prescriptionHistory}</div>
+        )}
         {isAppointment && (
           <AppointmentBookingFields
             form={form}
@@ -154,12 +230,35 @@ export function RecordForm({
                     inputMode={field.type === "amount" ? "decimal" : undefined}
                     maxLength={250}
                     autoComplete="off"
+                    readOnly={field.name === "pet" && petName !== undefined}
                   />
                 )
               }
             </FormField>
           );
         })}
+        {linkedPrescription &&
+          prescriptionDraftFields.map(({ name, label }) => (
+            <FormField key={name} label={label} error={errors[name]?.message}>
+              {(attributes) =>
+                name === "instructions" ? (
+                  <textarea
+                    {...attributes}
+                    {...form.register(name)}
+                    maxLength={250}
+                    rows={3}
+                  />
+                ) : (
+                  <input
+                    {...attributes}
+                    {...form.register(name)}
+                    maxLength={250}
+                    autoComplete="off"
+                  />
+                )
+              }
+            </FormField>
+          ))}
         {resource === "prescriptions" && (
           <p className="banner form-wide">DRAFT — NOT VALID FOR DISPENSING</p>
         )}
@@ -175,6 +274,15 @@ export function RecordForm({
           <button type="submit" className="primary" disabled={isSubmitting}>
             {isSubmitting ? "Saving…" : "Save record"}
           </button>
+          {onSaveAndDraftPrescription && (
+            <button
+              type="submit"
+              value="draft-prescription"
+              disabled={isSubmitting}
+            >
+              Save and draft prescription
+            </button>
+          )}
         </div>
       </form>
     </Dialog>

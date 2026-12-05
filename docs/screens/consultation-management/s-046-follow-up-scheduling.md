@@ -2,18 +2,20 @@
 
 ## Screen identification
 
-| Field                 | Value                                                      |
-| --------------------- | ---------------------------------------------------------- |
-| Screen ID             | S-046                                                      |
-| Screen name           | Follow-up scheduling                                       |
-| Module                | Consultation management                                    |
-| Route or parent       | `/consultations`                                           |
-| Presentation          | Workspace action and booking dialog                        |
-| Implementation file   | Proposed. The workflow has no current implementation file. |
-| Implementation status | Proposed                                                   |
-| Release phase         | Phase 3 target sequence                                    |
+| Field                 | Value                                    |
+| --------------------- | ---------------------------------------- |
+| Screen ID             | S-046                                    |
+| Screen name           | Follow-up scheduling                     |
+| Module                | Consultation management                  |
+| Route or parent       | `/pets/[petId]`                          |
+| Presentation          | Chart action and booking dialog          |
+| Implementation file   | `src/features/pets/pet-chart-screen.tsx` |
+| Implementation status | Implemented demo subset                  |
+| Release phase         | Phase 3 target sequence                  |
 
 **Baseline.** No connection between a consultation and a follow-up booking.
+
+**Current demo.** **Book follow-up** from a finalized consultation in the [Pet chart](../pet-management/s-032-pet-profile.md) opens the existing appointment form with the Pet preselected. The mock saves the originating consultation reference in the active location. Dedicated task and reminder rules remain proposed.
 
 ## Business purpose
 
@@ -21,7 +23,7 @@ Create a follow-up appointment linked to the encounter.
 
 ## Access control
 
-Proposed for an eligible clinic role. Approve exact grants in the role and permission matrix before release.
+The linked demo booking uses `patient.read`, `consultation.read` and `appointment.create` in the relevant organization and location. The source consultation is finalized. Planned reminder and task actions require separately approved grants.
 
 Use the active organization membership and its selected location where the action requires it.
 
@@ -29,7 +31,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 ## Entry and exit points
 
-Enter from `/consultations` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
+Open a finalized consultation from the chart and choose **Book follow-up**. Dismiss the booking dialog to return to the chart.
 
 Related screens are [Create appointment](../appointment-management/s-022-create-appointment.md), [Consultation workspace](../consultation-management/s-040-consultation-workspace.md), [Draft consultation review](../consultation-management/s-047-draft-consultation-review.md).
 Related workflow is [Consultation Lifecycle](../../workflows/CONSULTATION_LIFECYCLE.md).
@@ -40,24 +42,24 @@ The heading identifies the current action. The fields appear in the order below 
 
 ## Field-level data dictionary
 
-The table describes the target workflow. A current source is identified where applicable.
+The booking uses the existing appointment fields. The Pet and source consultation come from the chart.
 
-| Field                 | Label               | Description                              | TypeScript type | Required | Editability | Default | Example          | Validation                                                    | Source          | Proposed API property | Classification | Visibility                        |
-| --------------------- | ------------------- | ---------------------------------------- | --------------- | -------- | ----------- | ------- | ---------------- | ------------------------------------------------------------- | --------------- | --------------------- | -------------- | --------------------------------- |
-| `appointment.newTime` | New time            | Appointment · new time                   | `string`        | Required | Editable    | Blank   | 10:00            | Select a valid available time in clinic scope                 | Proposed entity | `appointment.newTime` | Appointment    | When the authorized state renders |
-| `appointment.service` | Service             | Appointment · service                    | `string`        | Required | Editable    | Blank   | Consultation     | Choose a service offered by the active clinic where supported | Proposed entity | `appointment.service` | Appointment    | When the authorized state renders |
-| `clinical.recordId`   | Encounter reference | Clinical encounter · encounter reference | `string`        | Required | Editable    | Blank   | consultation-001 | Resolve an existing encounter in scope                        | Proposed entity | `clinical.recordId`   | Clinical       | When the authorized state renders |
+| Field                         | Label               | Description            | TypeScript type | Required | Editability | Default      | Example          | Validation                                                 | Source           | Proposed API property                  | Classification | Visibility                      |
+| ----------------------------- | ------------------- | ---------------------- | --------------- | -------- | ----------- | ------------ | ---------------- | ---------------------------------------------------------- | ---------------- | -------------------------------------- | -------------- | ------------------------------- |
+| `values.date`                 | Date                | Follow-up date         | `string`        | Required | Editable    | Clinic date  | 2026-12-18       | Valid clinic calendar date                                 | Appointment form | `values.date`                          | Appointment    | In the booking form             |
+| `values.time`                 | Time                | Follow-up start time   | `string`        | Required | Editable    | Blank        | 10:00            | Valid local time                                           | Appointment form | `values.time`                          | Appointment    | In the booking form             |
+| `values.service`              | Service             | Appointment service    | `string`        | Required | Editable    | Blank        | Consultation     | Existing appointment form validation                       | Appointment form | `values.service`                       | Appointment    | In the booking form             |
+| `values.petId`                | Pet                 | Verified Pet identity  | `string`        | Required | Read-only   | Selected Pet | pet-demo-001     | Resolve the Pet in the active organization                 | Chart            | Proposed stable Pet reference          | Pet            | Visible by Pet name in the form |
+| `values.sourceConsultationId` | Encounter reference | Source consultation ID | `string`        | Required | Read-only   | Source visit | consultation-001 | Resolve the same Pet's consultation in the active location | Chart            | Proposed stable consultation reference | Clinical       | Stored with the booking         |
 
 ## User actions
 
-- **Book a follow-up.** Requires the documented access policy, the eligible state and correct scope described above. Check input and report validation before submission. Use the labeled control to trigger the action. The proposed service action requires workflow and contract approval. On success, refresh the active list and return to the parent context as applicable. On failure, retain current context and report recoverable validation or service feedback.
+- **Book follow-up.** Use the current date and time form to save the appointment. On success, see the booking in the chart and the calendar. On failure, retain input and report validation or service errors.
 - **Cancel or close.** Dismiss the interaction and return to the parent. Unsaved edits stay uncommitted.
 
 ## Data dependencies
 
-A dedicated query and fixture are proposed where the workflow requires them.
-
-Target entities follow the field namespaces above. If a dedicated operation is added, define its request and response, scope, query keys and invalidation in the [API contracts](../../api/REQUEST_RESPONSE_CONTRACTS.md).
+The demo uses the existing appointments resource. The chart writes carry the Pet and source consultation IDs and invalidate appointment reads. The [chart data contract](../../api/REQUEST_RESPONSE_CONTRACTS.md#pet-chart-data) defines the relationship fields.
 
 ## Screen states
 

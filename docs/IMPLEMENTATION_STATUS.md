@@ -10,6 +10,10 @@ The mock frontend starts signed out and accepts the fictional account displayed 
 
 The workspace uses the Pets directory at `/pets`, with `/patients` available as a redirect. The local demo reads existing `vetalya-demo-v1` and `vetalya-demo-v2` snapshots and writes the canonical format under `vetalya-demo-v3`. Scoped records keep their saved IDs, revisions, dates and edits. Reset restores fictional defaults. See the [routing architecture](architecture/ROUTING_ARCHITECTURE.md#demo-navigation-and-route-protection) and [HTTP compatibility contract](api/REQUEST_RESPONSE_CONTRACTS.md#pet-record-compatibility).
 
+## Pet chart
+
+The chart at `/pets/[petId]` shows a Pet overview, searchable visit history and prescription metadata. It uses verified Pet references and the active workspace. The mock workflow supports linked bookings and consultation and prescription drafts with the same record services as the directories. The HTTP preview keeps its current endpoints and can display explicit related references supplied with records. Later phases depend on approved contracts and resource permissions. [Pet chart workflow](workflows/PET_CHART.md) · [Pet chart data contract](api/REQUEST_RESPONSE_CONTRACTS.md#pet-chart-data)
+
 ## Phase checkpoints
 
 | Phase                         | Key files and delivered requirements                                                                                                                                                                                                                                           | Verification and remaining work                                                                                                                                                                                                                                                                       |
@@ -29,7 +33,7 @@ Resolve the open decisions for pet identity, booking capacity and walk-in schedu
 ## Known limits
 
 - The HTTP adapter and proposed contract have local tests. End-to-end integration requires a compatible Spring Boot service and approved OAuth/OIDC decisions.
-- Existing metadata stores display names for pets, pet parents and doctors. Future authoritative records need stable entity references and server validation. Supplementary linked fixtures model examples for those future workflows.
+- Existing metadata stores display names for pets, pet parents and doctors. Linked demo records also carry verified Pet and visit IDs. Production needs authoritative relationship validation and stable references for Pet parents, clinicians and later chart resources.
 - Local storage contains fictional data and falls back to memory when unavailable. Cross-tab concurrent writes lack transactional guarantees.
 - A legacy organization plan and prices are historical fictional fixtures. Actual pricing, eligibility, retention, release authorization, and statutory requirements remain open.
 - Responsive and keyboard spot checks cover representative browser flows. A comprehensive accessibility and clinical release assessment remains pending.

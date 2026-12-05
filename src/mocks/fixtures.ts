@@ -1,14 +1,21 @@
 import type { RecordValues, ResourceId } from "@/contracts/records";
 import type { Session } from "@/lib/auth/session";
+import { fixtureId } from "./fixture-id";
 
 // Apply these offsets only when the local mock repository seeds a new calendar.
 export const appointmentFixtureDayOffsets: Record<
   string,
-  Record<string, number>
+  readonly (number | null)[]
 > = {
-  "green-paws/pune-main": { Bruno: 0, Milo: 0, Luna: 1 },
-  "solo-practice/mumbai-main": { Pepper: 0 },
+  "green-paws/pune-main": [0, 0, 1, null],
+  "solo-practice/mumbai-main": [0],
 };
+
+const mainLocation = "green-paws/pune-main";
+const greenPawsPet = (index: number) => fixtureId("pets", "green-paws", index);
+const bruno = greenPawsPet(0);
+const milo = greenPawsPet(1);
+const earlierBrunoVisit = fixtureId("consultations", mainLocation, 2);
 
 export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
   "subscription-plans": [],
@@ -16,6 +23,7 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     {
       time: "09:00",
       pet: "Bruno",
+      petId: bruno,
       caregiver: "Aarav Sharma",
       doctor: "Dr. Mehta",
       service: "Vaccination",
@@ -24,6 +32,7 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     {
       time: "09:30",
       pet: "Milo",
+      petId: milo,
       caregiver: "Riya Patil",
       doctor: "Dr. Iyer",
       service: "Check-up",
@@ -32,6 +41,7 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     {
       time: "10:15",
       pet: "Luna",
+      petId: greenPawsPet(2),
       caregiver: "Sana Khan",
       doctor: "Dr. Mehta",
       service: "Follow-up",
@@ -40,6 +50,7 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     {
       time: "11:00",
       pet: "Coco",
+      petId: greenPawsPet(3),
       caregiver: "Priya Joshi",
       doctor: "Dr. Shah",
       service: "Skin consult",
@@ -79,27 +90,46 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
   consultations: [
     {
       pet: "Bruno",
+      petId: bruno,
+      appointmentId: fixtureId("appointments", mainLocation, 0),
       doctor: "Dr. Mehta",
       reason: "Vaccination",
       status: "Draft",
     },
     {
       pet: "Milo",
+      petId: milo,
+      appointmentId: fixtureId("appointments", mainLocation, 1),
       doctor: "Dr. Iyer",
       reason: "Check-up",
       status: "Waiting",
+    },
+    {
+      pet: "Bruno",
+      petId: bruno,
+      doctor: "Dr. Mehta",
+      reason: "Wellness visit",
+      recordedDate: "2025-11-15",
+      status: "Finalized",
     },
   ],
   prescriptions: [
     {
       prescriptionId: "RX-1001",
       pet: "Bruno",
+      petId: bruno,
+      consultationId: earlierBrunoVisit,
       doctor: "Dr. Mehta",
+      recordedDate: "2025-11-15",
+      medication: "Demo medication",
+      instructions: "Recorded instructions from the fictional visit.",
       status: "Issued",
     },
     {
       prescriptionId: "RX-1002",
       pet: "Milo",
+      petId: milo,
+      consultationId: fixtureId("consultations", mainLocation, 1),
       doctor: "Dr. Iyer",
       status: "Draft",
     },
@@ -108,12 +138,17 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     {
       invoice: "INV-101",
       pet: "Bruno",
+      petId: bruno,
+      consultationId: earlierBrunoVisit,
+      recordedDate: "2025-11-15",
       amount: "500",
       status: "Paid",
     },
     {
       invoice: "INV-102",
       pet: "Milo",
+      petId: milo,
+      consultationId: fixtureId("consultations", mainLocation, 1),
       amount: "750",
       status: "Pending",
     },
@@ -312,6 +347,7 @@ export const secondaryFixtures: Partial<Record<ResourceId, RecordValues[]>> = {
     {
       time: "10:00",
       pet: "Pepper",
+      petId: fixtureId("pets", "solo-practice", 0),
       caregiver: "Demo pet parent",
       doctor: "Dr. Nair",
       service: "Check-up",

@@ -2,9 +2,11 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/structure";
+import { getPetChartHref } from "@/contracts/pet-chart";
 import type {
   ListOptions,
   ResourceId,
@@ -40,6 +42,16 @@ export function RecordTable({
     accessorFn: ({ values }) => values[field.name],
     cell: ({ row }) => {
       const value = row.original.values[field.name] ?? "";
+      if (resource === "pets" && field.name === "pet") {
+        const href = getPetChartHref(row.original.id);
+        if (href) {
+          return (
+            <Link className="text-button" href={href}>
+              {value || row.original.id}
+            </Link>
+          );
+        }
+      }
       if (field.name === "status") return <StatusBadge value={value} />;
       if (resource === "appointments" && field.name === "date")
         return isAppointmentDate(value)

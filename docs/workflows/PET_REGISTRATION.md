@@ -2,6 +2,8 @@
 
 Open **Pets** at `/pets` to add or edit fictional pet metadata with a **Pet parent** contact. **Register Pet** opens the same form from the clinic overview for authorized users. The proposed expanded workflow adds structured parent relationships and duplicate review. Prefer a single workflow with progressive disclosure for uncommon fields, while keeping required booking details usable on mobile.
 
+Choose a Pet's name in the directory to open its [chart](PET_CHART.md). The chart uses the saved Pet record ID and active organization. Same-name Pets retain their own profiles and visit history.
+
 ```mermaid
 flowchart TD
   A["Open pet registration in active organization"] --> B["Search for a matching pet or pet parent"]

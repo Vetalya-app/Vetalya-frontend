@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/feedback";
 import { StatusBadge } from "@/components/ui/structure";
 import type { ResourceRecord } from "@/contracts/records";
+import type { ScheduleFilters } from "@/features/pets/pet-chart-navigation-state";
 import { canCheckIn } from "@/features/records/record-rules";
 import {
   appointmentTimeZone,
@@ -11,14 +12,13 @@ import {
 } from "@/lib/formatting/appointment-date";
 import styles from "./dashboard.module.css";
 
-type ScheduleFilters = { doctor: string; status: string };
-
 export function TodaySchedule({
   today,
   records,
   filters,
   onFilters,
   onOpen,
+  petHref,
   onCheckIn,
   pendingId,
   feedback,
@@ -29,6 +29,7 @@ export function TodaySchedule({
   filters: ScheduleFilters;
   onFilters: (filters: ScheduleFilters) => void;
   onOpen: (record: ResourceRecord) => void;
+  petHref?: (record: ResourceRecord) => string | undefined;
   onCheckIn?: (record: ResourceRecord) => void;
   pendingId?: string;
   feedback?: ReactNode;
@@ -129,20 +130,32 @@ export function TodaySchedule({
                   doctor,
                   status,
                 } = record.values;
+                const href = petHref?.(record);
                 return (
                   <li className={styles.appointment} key={record.id}>
                     <span className={styles.time}>
                       {time ? formatAppointmentTime(time) : "Time unspecified"}
                     </span>
-                    <button
-                      type="button"
-                      aria-label={`Open appointment: ${pet}`}
-                      className={styles.pet}
-                      onClick={() => onOpen(record)}
-                    >
-                      <span>{pet}</span>
-                      <ChevronRight size={15} aria-hidden="true" />
-                    </button>
+                    <div className={styles.petEntry}>
+                      <button
+                        type="button"
+                        aria-label={`Open appointment: ${pet}`}
+                        className={styles.pet}
+                        onClick={() => onOpen(record)}
+                      >
+                        <span>{pet}</span>
+                        <ChevronRight size={15} aria-hidden="true" />
+                      </button>
+                      {href && (
+                        <Link
+                          className={styles.petChartLink}
+                          href={href}
+                          aria-label={`Open Pet: ${pet}`}
+                        >
+                          Open Pet
+                        </Link>
+                      )}
+                    </div>
                     <span className={styles.doctor}>
                       {doctor || "Veterinarian unassigned"}
                     </span>

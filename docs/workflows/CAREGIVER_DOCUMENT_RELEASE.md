@@ -2,6 +2,8 @@
 
 The demo audit directory includes illustrative release metadata. A real or simulated release action, document delivery, recipient authorization and release history require the expanded workflow.
 
+The [Pet chart workflow](PET_CHART.md#additional-phases) records the dependencies for adding versioned documents and a release history. The Pet parent display contact is separate from the recorded recipient authorization.
+
 ```mermaid
 flowchart LR
   A["Authorized clinic member opens document release"] --> B["Select finalized document revision"]

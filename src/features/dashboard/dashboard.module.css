@@ -266,6 +266,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.petEntry {
+  min-width: 0;
+}
+
 .pet {
   display: flex;
   justify-content: start;
@@ -285,6 +289,16 @@
 
 .pet svg {
   flex-shrink: 0;
+}
+
+.petChartLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 0.75rem;
 }
 
 .doctor {
@@ -475,8 +489,11 @@
     grid-area: status;
   }
 
-  .pet {
+  .petEntry {
     grid-area: pet;
+  }
+
+  .pet {
     min-height: 34px;
   }
 

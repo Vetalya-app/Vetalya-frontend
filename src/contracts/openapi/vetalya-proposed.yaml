@@ -10,6 +10,8 @@ info:
     from pet to patient on writes and queries, and maps legacy patient values to pet on reads.
     The Pets directory already uses pet as its pet name field. The legacy caregiver property is the
     display text labeled Pet parent in the Pets directory and appointments.
+    The Pet chart uses explicit Pet and visit references from authorized record responses.
+    The demo repository validates these relationships for linked writes pending Spring Boot approval.
 servers:
   - url: http://localhost:8080/api/v1
     description: Proposed local Spring Boot base URL

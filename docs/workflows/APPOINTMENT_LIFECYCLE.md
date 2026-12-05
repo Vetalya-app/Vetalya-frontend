@@ -2,6 +2,8 @@
 
 The clinic dashboard, calendar and appointment directory share a booking form. Day, Week and Month display dated appointments in the active organization and location. Opening a calendar slot prefills its date and time, and the form shows the chosen Asia/Kolkata date and time before saving. Today’s schedule on the dashboard also supports check-in. The directory supports booking, check-in, cancellation and permitted metadata edits.
 
+The [Pet chart](PET_CHART.md) uses the same appointment form with the verified Pet selected. The mock service saves the Pet reference in the active location. A linked appointment can open the chart from its details.
+
 ## Current frontend workflow
 
 | Action              | Precondition and result                                                                                                                                                                                     |

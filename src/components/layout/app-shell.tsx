@@ -17,7 +17,9 @@ import {
   workspaceNavigation,
 } from "@/config/navigation";
 import { DemoWorkspaceGuard } from "@/features/auth/demo-workspace-guard";
+import { PetChartNavigationProvider } from "@/features/pets/pet-chart-navigation-state";
 import { useRecords } from "@/features/records/use-records";
+import { isPetChartPath } from "@/lib/auth/workspace-destination";
 import { can, roleLabels, roleSchema } from "@/lib/permissions/permissions";
 import { scenarioLabels, type Scenario } from "@/mocks/scenarios";
 import { useWorkspace } from "@/providers/workspace-provider";
@@ -75,7 +77,11 @@ export function LocationSwitcher() {
 export function Breadcrumbs({ path }: { path: string }) {
   const label =
     pageLabels[path] ??
-    (path === "/onboarding" ? "Clinic onboarding" : "Workspace");
+    (isPetChartPath(path)
+      ? "Pet chart"
+      : path === "/onboarding"
+        ? "Clinic onboarding"
+        : "Workspace");
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
       <span>{path.startsWith("/admin") ? "Platform" : "Workspace"}</span>
@@ -123,7 +129,13 @@ export function Sidebar({
                     href={href}
                     key={href}
                     onClick={onNavigate}
-                    aria-current={path === href ? "page" : undefined}
+                    aria-current={
+                      path === href
+                        ? "page"
+                        : href === "/pets" && isPetChartPath(path)
+                          ? "location"
+                          : undefined
+                    }
                   >
                     <Icon size={17} aria-hidden="true" />
                     {text}
@@ -325,7 +337,9 @@ function WorkspaceShell({
             platform !== (workspace.scope.kind === "platform") ? (
             <RestrictedState />
           ) : (
-            <div key={`${path}/${workspace.scopeKey}`}>{children}</div>
+            <PetChartNavigationProvider key={workspace.scopeKey}>
+              <div key={path}>{children}</div>
+            </PetChartNavigationProvider>
           )}
         </main>
       </div>

@@ -33,6 +33,8 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/prescriptions` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
+Authorized linked records also open from the [Pet chart's prescriptions section](../pet-management/s-032-pet-profile.md). The detail remains read-only.
+
 Related screens are [Prescription directory](../prescription-management/s-050-prescription-directory.md), [Prescription document preview](../prescription-management/s-056-prescription-document-preview.md), [Prescription amendment or replacement](../prescription-management/s-057-prescription-amendment-or-replacement.md), [Caregiver document release](../prescription-management/s-058-caregiver-document-release.md).
 Related workflow is [Prescription Lifecycle](../../workflows/PRESCRIPTION_LIFECYCLE.md).
 

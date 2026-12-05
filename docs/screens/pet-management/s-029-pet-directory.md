@@ -14,7 +14,7 @@
 | Release phase         | Phase 2 target sequence                   |
 
 **Baseline.** Searchable pet metadata with generic add and edit.
-**Current demo.** The **Pets** directory at `/pets` displays pet names, species or breeds, pet parent contact and status.
+**Current demo.** The **Pets** directory at `/pets` displays pet names, species or breeds, pet parent contact and status. A Pet name opens its chart.
 
 ## Business purpose
 
@@ -56,7 +56,7 @@ Current metadata uses string values in the record service. Fields marked propose
 
 ## User actions
 
-- **Find or open a pet.** Requires `patient.read`, the eligible state and correct scope described above. Check the selected record and context before acting. Use the labeled control to trigger the action. The record service uses the preview wire resource `patients` for this action. On success, show the selected view or the permitted recovery route. On failure, retain current context and report recoverable validation or service feedback.
+- **Find or open a pet.** Requires `patient.read` in the active organization. Choose the Pet's name to open its [chart](s-032-pet-profile.md) using the saved record ID. Use the row action to open the existing metadata form. The record service uses the preview wire resource `patients` for both actions.
 - **Search and filter.** Use the list read permission. Changing search or status changes the result set and returns to page one. A safe failed read can be retried.
 - **Sort and paginate.** Use the column heading or page control. The query updates the result window without modifying records.
 

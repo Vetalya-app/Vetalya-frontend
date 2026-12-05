@@ -31,6 +31,8 @@ Appointment data is scoped to the active organization and selected location. The
 
 Open **Overview** from the workspace navigation. The dated [Appointment list](../appointment-management/s-018-appointment-list.md), [Calendar](../appointment-management/s-020-weekly-calendar.md) and [Notifications](../common-system-screens/s-107-notification-center.md) provide the full views. The calendar link opens today’s Day view. Booking, registration, appointment details and permitted clinical actions open in place.
 
+Open appointment details from today's schedule and choose **Open Pet** when the appointment carries a verified Pet ID and the viewer has Pet access. [Pet profile](../pet-management/s-032-pet-profile.md)
+
 ## UI structure
 
 The **Clinic overview** heading shows the clinic date and selected organization and location. A compact summary offers links for today’s bookings, checked-in pets, waiting pets and upcoming appointments. **Today’s schedule** is the primary section and shows appointment time, pet, veterinarian and text status in time order. Veterinarian and status filters narrow the schedule. **Clear filters** restores all of today’s rows. **Clinical actions** groups permitted consultation and prescription create controls. **Unscheduled** opens older or invalid-date records separately. The smaller [Recent activity](s-016-daily-activity.md) section labels its source **Organization notifications**.
