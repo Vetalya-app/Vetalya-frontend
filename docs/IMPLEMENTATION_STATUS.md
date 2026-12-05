@@ -40,10 +40,10 @@ Resolve the open decisions for pet identity, booking capacity and walk-in schedu
 
 ## Local verification
 
-- A clean lockfile install, formatting, ESLint, strict TypeScript and production build were exercised on Node 22.23.5. The production build includes dynamic sign-in and workspace selection routes and static workspace shells.
-- All 31 unit and integration tests passed across nine test files. Vitest and React Testing Library exercise scoped repositories, field validation, permissions, query invalidation, workflows, migration, errors, and the HTTP transport in mock and API modes.
-- All 26 Playwright scenarios passed against the production build, including six authentication cases, four calendar cases, and three dashboard cases. The local macOS host used cached Chromium 128. CI installs the version paired with Playwright on Ubuntu.
+- A clean lockfile install, formatting, ESLint, strict TypeScript and the production build passed on Node 22.23.5. The build includes dynamic sign-in, workspace selection and Pet chart routes.
+- All 35 unit and integration tests passed across nine files. Coverage includes scoped reads and writes, linked record validation, permission behavior, migration and the HTTP transport.
+- All 35 Playwright scenarios passed against the production build. Eight Pet chart scenarios cover visit-linked and standalone drafts, chart bookmarks, scoped history, mobile read-only access and follow-up booking.
 - Representative pages passed keyboard, focus restoration, and reflow checks at desktop, tablet, and mobile sizes. The screen index includes current browser captures for sign-in, workspace selection, logout, calendar booking, and desktop and mobile dashboard layouts.
 - The proposed OpenAPI file parses with 11 operations and resolvable internal references. The real API contract remains subject to approval.
 - Production npm dependency audit reported zero advisories after updating Zod and overriding the PostCSS dependency resolved within Next.js. Next.js remains on the existing 15.5.29 version.
-- The mock preview is served at `http://127.0.0.1:3000`. The temporary HTTP preview was verified independently on port 3001.
+- The mock preview at `http://localhost:3000` passed chart sign-in continuation and prescription history checks. The Prism HTTP preview on port 3001 passed checks for the legacy redirect, chart identity and time-only appointments.
