@@ -250,6 +250,121 @@ it("edits consultation drafts and refuses edits to an issued prescription", asyn
   ).rejects.toMatchObject({ status: 409, code: "CLINICAL_RECORD_LOCKED" });
 });
 
+it("validates Pet and consultation links before persisting a prescription draft", async () => {
+  const storage = newStorage();
+  const repository = createMockRepository(storage);
+  const { items: pets } = await repository.list("pets", main);
+  const bruno = pets.find(({ values }) => values.pet === "Bruno")!;
+  const duplicate = await repository.write("pets", main, {
+    kind: "create",
+    values: { ...pet, pet: "Bruno" },
+  });
+  const { items: consultations } = await repository.list("consultations", main);
+  const visit = consultations.find(({ values }) => values.status === "Draft")!;
+  const values = {
+    prescriptionId: "RX-PET-LINK",
+    pet: "Fictional display name",
+    petId: bruno.id,
+    consultationId: visit.id,
+    doctor: "Dr. Fixture",
+    medication: "Demo medication",
+    dose: "Fictional clinician input",
+    instructions: "Fictional directions",
+    status: "Draft",
+  };
+
+  for (const [scope, petId] of [
+    [main, duplicate.id],
+    [{ ...main, locationId: "pune-east" }, bruno.id],
+    [solo, bruno.id],
+  ] as const) {
+    await expect(
+      repository.write("prescriptions", scope, {
+        kind: "create",
+        values: { ...values, petId },
+      }),
+    ).rejects.toMatchObject({ status: 422, code: "VALIDATION_FAILED" });
+  }
+
+  const saved = await repository.write("prescriptions", main, {
+    kind: "create",
+    values,
+  });
+  expect(saved.values).toMatchObject({
+    ...values,
+    pet: "Bruno",
+    recordedDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+  });
+
+  const reloaded = createMockRepository(storage);
+  await expect(
+    reloaded.list("prescriptions", main, { search: "RX-PET-LINK" }),
+  ).resolves.toMatchObject({ items: [saved] });
+  const update = {
+    kind: "update",
+    id: saved.id,
+    revision: saved.revision,
+  } as const;
+  await expect(
+    reloaded.write("prescriptions", main, {
+      ...update,
+      values: { ...saved.values, petId: duplicate.id },
+    }),
+  ).rejects.toMatchObject({ status: 422, code: "VALIDATION_FAILED" });
+  await expect(
+    reloaded.write("prescriptions", main, {
+      ...update,
+      values: {
+        prescriptionId: values.prescriptionId,
+        pet: values.pet,
+        doctor: values.doctor,
+        status: values.status,
+      },
+    }),
+  ).resolves.toMatchObject({ values: saved.values });
+});
+
+it("keeps a follow-up's Pet and source visit through appointment status updates", async () => {
+  const repository = createMockRepository(newStorage());
+  const { items: visits } = await repository.list("consultations", main, {
+    status: "Finalized",
+  });
+  const visit = visits[0]!;
+  const petId = visit.values.petId!;
+  const values = {
+    date: "2027-04-14",
+    time: "13:40",
+    petId,
+    sourceConsultationId: visit.id,
+    caregiver: "Fictional Pet parent",
+    doctor: "Dr. Fixture",
+    service: "Follow-up",
+    status: "Confirmed",
+  };
+  await expect(
+    repository.write(
+      "appointments",
+      { ...main, role: "RECEPTIONIST" },
+      { kind: "create", values },
+    ),
+  ).rejects.toMatchObject({ status: 422, code: "VALIDATION_FAILED" });
+  const followUp = await repository.write("appointments", main, {
+    kind: "create",
+    values,
+  });
+  const checkedIn = await repository.write("appointments", main, {
+    kind: "update",
+    id: followUp.id,
+    revision: followUp.revision,
+    values: { status: "Checked in" },
+  });
+  expect(checkedIn.values).toMatchObject({
+    ...values,
+    pet: "Bruno",
+    status: "Checked in",
+  });
+});
+
 it("imports compatible legacy data and resets to fixtures without reimporting", async () => {
   const storage = newStorage();
   storage.setItem(

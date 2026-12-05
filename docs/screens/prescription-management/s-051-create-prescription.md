@@ -14,7 +14,7 @@
 | Release phase         | Phase 3 target sequence                   |
 
 **Baseline.** Rx ID, pet, doctor and status metadata only.
-**Current demo.** Create prescription metadata draft.
+**Current demo.** Create a prescription metadata draft. Linked mock drafts can include optional clinician-entered medication, dose and instructions.
 
 ## Business purpose
 
@@ -32,6 +32,8 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/prescriptions` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
 
+Use **Add prescription** from the [Pet chart](../pet-management/s-032-pet-profile.md) to continue with the saved Pet identity. **Save and draft prescription** from an eligible consultation saves the visit first and carries its reference into this form. The mock validates both references and the saved draft appears in the chart and directory.
+
 Related screens are [Prescription directory](../prescription-management/s-050-prescription-directory.md), [Medication editor](../prescription-management/s-052-medication-editor.md), [Draft prescription preview](../prescription-management/s-053-draft-prescription-preview.md).
 Related workflow is [Prescription Lifecycle](../../workflows/PRESCRIPTION_LIFECYCLE.md).
 
@@ -43,12 +45,14 @@ The heading identifies the current action. The fields appear in the order below 
 
 Current metadata uses string values in the record service. Fields marked proposed describe the expected target model. Defaults apply to new records and existing records prefill saved values.
 
-| Field       | Label        | Description                 | TypeScript type | Required | Editability | Default        | Example   | Validation                                                   | Source                   | Frontend field          | Classification | Visibility                        |
-| ----------- | ------------ | --------------------------- | --------------- | -------- | ----------- | -------------- | --------- | ------------------------------------------------------------ | ------------------------ | ----------------------- | -------------- | --------------------------------- |
-| `rx.id`     | Rx ID        | Prescription · rx id        | `string`        | Required | Read-only   | Existing value | RX-1002   | Use an opaque stable identifier or backend-issued reference  | `prescriptions` metadata | `values.prescriptionId` | Clinical       | When the authorized state renders |
-| `pet.name`  | Pet          | Pet · pet                   | `string`        | Required | Editable    | Blank          | Bruno     | Trim whitespace and require a name or select an existing pet | `prescriptions` metadata | `values.pet`            | Pet            | When the authorized state renders |
-| `vet.name`  | Veterinarian | Veterinarian · veterinarian | `string`        | Required | Editable    | Blank          | Dr. Mehta | Select a veterinarian in scope for linked records            | `prescriptions` metadata | `values.doctor`         | Staff          | When the authorized state renders |
-| `rx.status` | Status       | Prescription · status       | `string`        | Required | Read-only   | Draft          | Draft     | Draft and issued states require approved transitions         | `prescriptions` metadata | `values.status`         | Clinical       | When the authorized state renders |
+| Frontend field                                            | Label                             | Source and behavior                                                                                                             |
+| --------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `values.prescriptionId`                                   | Rx ID                             | Required demo prescription reference entered in the draft form.                                                                 |
+| `values.pet` and `values.petId`                           | Pet                               | The name is editable for legacy entries. The link from the chart fixes the selected Pet and sends its verified ID in mock mode. |
+| `values.consultationId`                                   | Consultation reference            | Carries the originating consultation ID when supplied and verified in the same location.                                        |
+| `values.doctor`                                           | Doctor                            | Required clinician display name.                                                                                                |
+| `values.status`                                           | Status                            | The demo creates drafts. Issued records use read-only details.                                                                  |
+| `values.medication`, `values.dose`, `values.instructions` | Medication, Dose and Instructions | Optional clinician-entered text up to 250 characters per field, available in linked mock drafts.                                |
 
 ## User actions
 

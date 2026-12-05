@@ -21,6 +21,8 @@ import type { ResourceRecord } from "@/contracts/records";
 import { appointmentStatusWrite } from "@/features/appointments/appointment-status";
 import { useAppointments } from "@/features/appointments/use-appointments";
 import { AppointmentDetails } from "@/features/calendar/appointment-details";
+import { petChartLink } from "@/features/pets/pet-chart-navigation";
+import { useScheduleFilters } from "@/features/pets/pet-chart-navigation-state";
 import { RecordForm } from "@/features/records/record-form";
 import { canCheckIn } from "@/features/records/record-rules";
 import {
@@ -118,7 +120,7 @@ function ClinicOverview() {
     message: string;
     destination?: { href: string; label: string };
   }>();
-  const [filters, setFilters] = useState({ doctor: "", status: "" });
+  const [filters, setFilters] = useScheduleFilters("dashboard");
   const bookingAccess = useRecordAccess("appointments");
   const petAccess = useRecordAccess("pets");
   const consultationAccess = useRecordAccess("consultations");
@@ -165,10 +167,10 @@ function ClinicOverview() {
     if (editor?.resource === "appointments") {
       const { date, time, doctor, status } = record.values;
       if (date === today)
-        setFilters((current) => ({
-          doctor: current.doctor === doctor ? current.doctor : "",
-          status: current.status === status ? current.status : "",
-        }));
+        setFilters({
+          doctor: filters.doctor === doctor ? filters.doctor : "",
+          status: filters.status === status ? filters.status : "",
+        });
       setNotice(
         isAppointmentDate(date)
           ? {
@@ -257,6 +259,14 @@ function ClinicOverview() {
             filters={filters}
             onFilters={setFilters}
             onOpen={setDetails}
+            petHref={
+              petAccess.read
+                ? (record) =>
+                    petChartLink(record.values.petId, "/dashboard", {
+                      appointmentId: record.id,
+                    })
+                : undefined
+            }
             onCheckIn={bookingAccess.update ? checkIn : undefined}
             pendingId={
               transition.isPending && transition.variables?.kind === "update"
@@ -322,6 +332,7 @@ function ClinicOverview() {
       {details && (
         <AppointmentDetails
           record={details}
+          returnTo="/dashboard"
           onClose={() => setDetails(undefined)}
           onEdit={
             bookingAccess.update

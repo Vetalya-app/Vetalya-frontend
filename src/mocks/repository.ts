@@ -3,6 +3,7 @@ import {
   fromLegacyPetRecord,
   legacyResourceId,
 } from "@/contracts/legacy-pet-records";
+import { isPetChartResource } from "@/contracts/pet-chart";
 import {
   recordSchema,
   type ListOptions,
@@ -32,6 +33,7 @@ import {
   secondaryFixtures,
 } from "./fixtures";
 import { fixtureId } from "./fixture-id";
+import { linkedPetValues } from "./pet-chart-links";
 import { runScenario, type Scenario } from "./scenarios";
 
 const storageKey = "vetalya-demo-v3";
@@ -68,12 +70,12 @@ function seed(resource: ResourceId, scope: string): ResourceRecord[] {
       : undefined;
   const today = offsets ? appointmentToday() : undefined;
   return values.map((values, index) => {
-    const offset = values.pet ? offsets?.[values.pet] : undefined;
+    const offset = offsets?.[index];
     return {
       id: fixtureId(resource, scope, index),
       revision: 1,
       values:
-        !today || offset === undefined || values.date
+        !today || offset == null || values.date
           ? values
           : {
               ...values,
@@ -81,6 +83,15 @@ function seed(resource: ResourceId, scope: string): ResourceRecord[] {
             },
     };
   });
+}
+
+function scopedRows(
+  resource: ResourceId,
+  scope: RequestScope,
+  snapshot: Snapshot,
+) {
+  const scoped = scopeId(resource, scope);
+  return snapshot[`${scoped}:${resource}`] ?? seed(resource, scoped);
 }
 
 function readJson(storage: Storage, key: string): unknown {
@@ -244,7 +255,6 @@ export function createMockRepository(
     ): Promise<RecordPage> {
       authorize(resource, scope, "read", scenario);
       await runScenario(scenario, signal);
-      const scoped = scopeId(resource, scope);
       const snapshot = readSnapshot();
       const rows =
         scenario === "empty"
@@ -252,7 +262,7 @@ export function createMockRepository(
           : resource === "subscription-plans"
             ? (snapshot["platform:admin/plans"] ??
               seed("admin/plans", "platform"))
-            : (snapshot[`${scoped}:${resource}`] ?? seed(resource, scoped));
+            : scopedRows(resource, scope, snapshot);
       const statuses = [
         ...new Set(
           rows.flatMap((row) => (row.values.status ? [row.values.status] : [])),
@@ -308,7 +318,7 @@ export function createMockRepository(
       const scoped = scopeId(resource, scope);
       const key = `${scoped}:${resource}`;
       const snapshot = readSnapshot();
-      const records = snapshot[key] ?? seed(resource, scoped);
+      const records = scopedRows(resource, scope, snapshot);
       const existing =
         write.kind === "update"
           ? records.find(({ id }) => id === write.id)
@@ -344,6 +354,21 @@ export function createMockRepository(
           updateValues[name]?.trim() ?? "",
         ]),
       );
+      if (scope.kind === "workspace" && isPetChartResource(resource)) {
+        Object.assign(
+          values,
+          linkedPetValues(
+            resource,
+            scope.role,
+            write.values,
+            existing?.values,
+            (relatedResource, id) =>
+              scopedRows(relatedResource, scope, snapshot).find(
+                (record) => record.id === id,
+              ),
+          ),
+        );
+      }
       if (resource === "appointments" && !values.date) delete values.date;
       const errors = validationErrors(resource, values, existing?.values);
       const managedStatus = config.fields.find(

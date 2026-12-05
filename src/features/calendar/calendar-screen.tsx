@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/structure";
 import type { RecordValues, ResourceRecord } from "@/contracts/records";
+import { useScheduleFilters } from "@/features/pets/pet-chart-navigation-state";
 import { RecordForm } from "@/features/records/record-form";
 import { useRecordAccess } from "@/features/records/use-records";
 import {
@@ -76,8 +77,8 @@ export function CalendarScreen() {
   const days = calendarDays(selectedDate, view);
   const previous = moveCalendar(selectedDate, view, -1);
   const next = moveCalendar(selectedDate, view, 1);
-  const [doctor, setDoctor] = useState("");
-  const [status, setStatus] = useState("");
+  const [filters, setFilters] = useScheduleFilters("calendar");
+  const { doctor, status } = filters;
   const [editor, setEditor] = useState<Editor>();
   const [details, setDetails] = useState<ResourceRecord>();
   const [notice, setNotice] = useState("");
@@ -149,8 +150,10 @@ export function CalendarScreen() {
     const { date, time } = record.values;
     if (isAppointmentDate(date)) {
       changePeriod(date);
-      if (doctor && doctor !== record.values.doctor) setDoctor("");
-      if (status && status !== record.values.status) setStatus("");
+      setFilters({
+        doctor: doctor === record.values.doctor ? doctor : "",
+        status: status === record.values.status ? status : "",
+      });
       setNotice(
         `Appointment saved for ${formatAppointmentDate(date)}${time ? ` at ${formatAppointmentTime(time)}` : ""}.`,
       );
@@ -254,7 +257,9 @@ export function CalendarScreen() {
               <span>Veterinarian</span>
               <select
                 value={doctor}
-                onChange={(event) => setDoctor(event.target.value)}
+                onChange={(event) =>
+                  setFilters({ ...filters, doctor: event.target.value })
+                }
               >
                 <option value="">All veterinarians</option>
                 {doctorOptions.map((value) => (
@@ -266,7 +271,9 @@ export function CalendarScreen() {
               <span>Status</span>
               <select
                 value={status}
-                onChange={(event) => setStatus(event.target.value)}
+                onChange={(event) =>
+                  setFilters({ ...filters, status: event.target.value })
+                }
               >
                 <option value="">All statuses</option>
                 {statusOptions.map((value) => (
@@ -332,6 +339,7 @@ export function CalendarScreen() {
       {details && (
         <AppointmentDetails
           record={details}
+          returnTo={`/calendar?${new URLSearchParams({ date: selectedDate, view })}`}
           onClose={() => setDetails(undefined)}
           onEdit={
             access.update

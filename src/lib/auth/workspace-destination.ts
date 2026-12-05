@@ -1,4 +1,5 @@
 import { platformNavigation, workspaceNavigation } from "@/config/navigation";
+import { getPetChartHref } from "@/contracts/pet-chart";
 import { can, type Permission, type Role } from "@/lib/permissions/permissions";
 
 const protectedRoutes = new Map<string, Permission>([
@@ -12,13 +13,25 @@ function pathOf(destination: string) {
   return destination.split(/[?#]/, 1)[0] ?? "";
 }
 
+export function isPetChartPath(path: string) {
+  return (
+    path.startsWith("/pets/") &&
+    getPetChartHref(path.slice("/pets/".length)) === path
+  );
+}
+
+function routePermission(path: string): Permission | undefined {
+  if (isPetChartPath(path)) return protectedRoutes.get("/pets");
+  return protectedRoutes.get(path);
+}
+
 export function parseWorkspaceDestination(
   value: string | string[] | undefined,
 ) {
   if (typeof value !== "string" || /[\r\n\t]/.test(value)) return undefined;
   const path = pathOf(value);
   if (path === "/patients") return `/pets${value.slice(path.length)}`;
-  return protectedRoutes.has(path) ? value : undefined;
+  return routePermission(path) ? value : undefined;
 }
 
 export function authenticationHref(
@@ -37,7 +50,7 @@ export function workspaceDestination(
 ) {
   const safeDestination = parseWorkspaceDestination(destination);
   const permission =
-    safeDestination && protectedRoutes.get(pathOf(safeDestination));
+    safeDestination && routePermission(pathOf(safeDestination));
   if (safeDestination && permission && can(role, permission))
     return safeDestination;
   return role === "PLATFORM_ADMIN" ? "/admin" : "/dashboard";

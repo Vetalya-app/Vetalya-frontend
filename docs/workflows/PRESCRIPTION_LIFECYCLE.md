@@ -1,6 +1,6 @@
 # Prescription lifecycle
 
-The prescription directory covers demo metadata. Issued records must be shown read-only. Structured medications, draft preview, mock issuance and correction flows require the approved expanded scope. Future production issuance requires the backend.
+The prescription directory covers demo metadata. The [Pet chart](PET_CHART.md) opens the existing draft form for the selected Pet and can pass a verified consultation reference. A saved linked draft remains available in the chart and in the prescription directory. Issued records use a read-only view. Structured medications, printable draft preview, issuance and correction flows require the approved expanded scope. Future production issuance requires the backend.
 
 ```mermaid
 stateDiagram-v2

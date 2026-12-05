@@ -2,26 +2,27 @@
 
 ## Screen identification
 
-| Field                 | Value                                                      |
-| --------------------- | ---------------------------------------------------------- |
-| Screen ID             | S-033                                                      |
-| Screen name           | Medical history                                            |
-| Module                | Pet management                                             |
-| Route or parent       | `/pets`                                                    |
-| Presentation          | Pet profile tab                                            |
-| Implementation file   | Proposed. The workflow has no current implementation file. |
-| Implementation status | Proposed                                                   |
-| Release phase         | Phase 3 target sequence                                    |
+| Field                 | Value                   |
+| --------------------- | ----------------------- |
+| Screen ID             | S-033                   |
+| Screen name           | Medical history         |
+| Module                | Pet management          |
+| Route or parent       | `/pets/[petId]`         |
+| Presentation          | Pet chart section       |
+| Implementation file   | `src/features/pets`     |
+| Implementation status | Implemented demo subset |
+| Release phase         | Phase 3 target sequence |
 
 **Baseline.** No clinical history projection.
+**Current demo.** Searchable, grouped history for linked appointment, consultation, prescription and invoice metadata. Read-only clinical details show the available metadata. Full clinical documents and audit history are proposed.
 
 ## Business purpose
 
-Review authorized finalized medical records.
+Review authorized visit and prescription history. Open the source record and distinguish draft metadata from finalized or issued records.
 
 ## Access control
 
-Proposed for an eligible clinic role. Approve exact grants in the role and permission matrix before release. Proposed clinical access tied to the active organization and pet record.
+The chart requires `patient.read`. Each record requires the existing read grant for its resource in the active location. The current mock renders only records with a matching verified Pet ID.
 
 Use the active organization membership and its selected location where the action requires it.
 
@@ -29,33 +30,35 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 ## Entry and exit points
 
-Enter from `/pets` when the parent route or workflow is available. Use parent navigation or the available recovery action.
+Open a Pet chart and choose **History**. Open a record within the chart and close it to return to the filtered history.
 
 Related screens are [Pet profile](../pet-management/s-032-pet-profile.md), [Finalized consultation details](../consultation-management/s-048-finalized-consultation-details.md), [Clinical amendment workflow](../consultation-management/s-049-clinical-amendment-workflow.md).
-Related workflow is [Pet Registration](../../workflows/PET_REGISTRATION.md).
+Related workflow is [Pet chart](../../workflows/PET_CHART.md).
 
 ## UI structure
 
-The parent title remains visible and the active tab is named. The content area shows the selected scoped fields, its action and feedback.
+The Pet header remains visible. Search and filters narrow the visit groups by keyword, record type, date and status. Entries show the available clinic-local date, record type, location and status. Open a visit to inspect its linked records.
 
 ## Field-level data dictionary
 
-The table describes the target workflow. A current source is identified where applicable.
+Current metadata comes from the authorized appointment, consultation, prescription or invoice feed. Versioned clinical documents and finalized timestamps depend on a future contract.
 
-| Field                  | Label               | Description                              | TypeScript type | Required | Editability | Default        | Example                 | Validation                                           | Source          | Proposed API property  | Classification | Visibility                        |
-| ---------------------- | ------------------- | ---------------------------------------- | --------------- | -------- | ----------- | -------------- | ----------------------- | ---------------------------------------------------- | --------------- | ---------------------- | -------------- | --------------------------------- |
-| `clinical.recordId`    | Encounter reference | Clinical encounter · encounter reference | `string`        | Required | Read-only   | Existing value | consultation-001        | Resolve an existing encounter in scope               | Proposed entity | `clinical.recordId`    | Clinical       | When the authorized state renders |
-| `clinical.finalizedAt` | Finalized at        | Clinical encounter · finalized at        | `string`        | Required | Read-only   | Existing value | 2026-12-07T04:30:00Z    | Server-defined ISO 8601 instant                      | Proposed entity | `clinical.finalizedAt` | Clinical       | When the authorized state renders |
-| `vet.name`             | Veterinarian        | Veterinarian · veterinarian              | `string`        | Required | Read-only   | Existing value | Dr. Mehta               | Select a veterinarian in scope for linked records    | Proposed entity | `vet.name`             | Staff          | When the authorized state renders |
-| `clinical.summary`     | Encounter summary   | Clinical encounter · encounter summary   | `string`        | Required | Read-only   | Existing value | Clinician-entered notes | Render an authorized projection of finalized content | Proposed entity | `clinical.summary`     | Clinical       | When the authorized state renders |
+| Frontend field                         | Label            | Source and behavior                                                             |
+| -------------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| `record.id`                            | Record reference | Opens the record in its resource under the active scope.                        |
+| `values.petId`                         | Pet reference    | Matches the selected Pet before a related record can appear in its history.     |
+| `values.date` or `values.recordedDate` | Date             | Existing clinic-local appointment date or recorded date from the source record. |
+| `values.doctor`                        | Veterinarian     | Displays the recorded clinician name when available.                            |
+| `values.status`                        | Status           | Displays the source record's status when available.                             |
 
 ## User actions
 
-- **Open finalized encounter.** Requires the documented access policy, the eligible state and correct scope described above. Check the selected record and context before acting. Use the labeled control to trigger the action. The proposed service action requires workflow and contract approval. On success, show the selected view or the permitted recovery route. On failure, retain current context and report recoverable validation or service feedback.
+- **Search or filter history.** Narrow the current Pet's authorized records by keyword, type, dates or status.
+- **Open a record.** Open the displayed record's details. Finalized consultations and issued prescriptions use read-only details.
 
 ## Data dependencies
 
-A dedicated query and fixture are proposed where the workflow requires them.
+The chart reads permitted record feeds from the existing record service and groups entries by explicit appointment and consultation IDs. It compares the stable Pet ID before displaying any related entry. The [chart data contract](../../api/REQUEST_RESPONSE_CONTRACTS.md#pet-chart-data) defines its metadata.
 
 Target entities follow the field namespaces above. If a dedicated operation is added, define its request and response, scope, query keys and invalidation in the [API contracts](../../api/REQUEST_RESPONSE_CONTRACTS.md).
 
@@ -65,7 +68,7 @@ Initial, loading, empty, populated, validation error where editable, service err
 
 ## Business rules
 
-Expose only the finalized projections the current viewer is permitted to review.
+Expose only projections the current viewer is permitted to review. Show source dates and statuses when available. Time-only bookings remain unscheduled.
 
 Frontend checks guide the demo. Authoritative validation, access control and audit attribution belong to the future backend.
 

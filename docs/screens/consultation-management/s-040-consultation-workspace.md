@@ -32,6 +32,8 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/consultations` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
 
+Use **Start consultation** or **Continue consultation** from the [Pet chart](../pet-management/s-032-pet-profile.md) for eligible mock drafts. This context fixes the selected Pet. When an appointment is supplied, the mock validates its scope and Pet reference.
+
 Related screens are [Consultation queue](../consultation-management/s-039-consultation-queue.md), [Vitals entry](../consultation-management/s-041-vitals-entry.md), [Clinical history and symptoms](../consultation-management/s-042-clinical-history-and-symptoms.md), [Clinical examination](../consultation-management/s-043-clinical-examination.md), [Assessment and diagnosis](../consultation-management/s-044-assessment-and-diagnosis.md), [Treatment plan](../consultation-management/s-045-treatment-plan.md), [Follow-up scheduling](../consultation-management/s-046-follow-up-scheduling.md), [Draft consultation review](../consultation-management/s-047-draft-consultation-review.md).
 Related workflow is [Consultation Lifecycle](../../workflows/CONSULTATION_LIFECYCLE.md).
 

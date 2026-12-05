@@ -32,6 +32,8 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Open a calendar card, an **Unscheduled appointments** record, or the appointment list’s open control. Dismiss the drawer or form to return to the initiating context.
 
+Choose **Open Pet** from a linked appointment to open the [Pet chart](../pet-management/s-032-pet-profile.md). The action requires a verified Pet reference and Pet read access.
+
 Related screens are [Appointment list](../appointment-management/s-018-appointment-list.md), [Reschedule appointment](../appointment-management/s-024-reschedule-appointment.md), [Cancel appointment](../appointment-management/s-025-cancel-appointment.md), [Pet check-in](../appointment-management/s-027-pet-check-in.md).
 Related workflow is [Appointment Lifecycle](../../workflows/APPOINTMENT_LIFECYCLE.md).
 

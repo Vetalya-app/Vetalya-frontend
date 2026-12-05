@@ -56,8 +56,8 @@ The Pets directory and its dialogs use `/pets`. Historical screenshots may show 
 | S-029 | [Pet directory](pet-management/s-029-pet-directory.md)                                             | `/pets`                | Implemented demo subset |
 | S-030 | [Register new pet](pet-management/s-030-register-new-pet.md)                                       | `/pets`                | Implemented demo subset |
 | S-031 | [Edit pet details](pet-management/s-031-edit-pet-details.md)                                       | `/pets`                | Implemented demo subset |
-| S-032 | [Pet profile](pet-management/s-032-pet-profile.md)                                                 | `/pets`                | Implemented demo subset |
-| S-033 | [Medical history](pet-management/s-033-medical-history.md)                                         | `/pets`                | Proposed                |
+| S-032 | [Pet profile](pet-management/s-032-pet-profile.md)                                                 | `/pets/[petId]`        | Implemented demo subset |
+| S-033 | [Medical history](pet-management/s-033-medical-history.md)                                         | `/pets/[petId]`        | Implemented demo subset |
 | S-034 | [Vaccination history](pet-management/s-034-vaccination-history.md)                                 | `/pets`                | Proposed                |
 | S-035 | [Allergy and health-alert management](pet-management/s-035-allergy-and-health-alert-management.md) | `/pets`                | Proposed                |
 | S-036 | [Document history](pet-management/s-036-document-history.md)                                       | `/pets`                | Proposed                |
@@ -75,7 +75,7 @@ The Pets directory and its dialogs use `/pets`. Historical screenshots may show 
 | S-043 | [Clinical examination](consultation-management/s-043-clinical-examination.md)                     | `/consultations`       | Proposed                |
 | S-044 | [Assessment and diagnosis](consultation-management/s-044-assessment-and-diagnosis.md)             | `/consultations`       | Proposed                |
 | S-045 | [Treatment plan](consultation-management/s-045-treatment-plan.md)                                 | `/consultations`       | Proposed                |
-| S-046 | [Follow-up scheduling](consultation-management/s-046-follow-up-scheduling.md)                     | `/consultations`       | Proposed                |
+| S-046 | [Follow-up scheduling](consultation-management/s-046-follow-up-scheduling.md)                     | `/pets/[petId]`        | Implemented demo subset |
 | S-047 | [Draft consultation review](consultation-management/s-047-draft-consultation-review.md)           | `/consultations`       | Implemented demo subset |
 | S-048 | [Finalized consultation details](consultation-management/s-048-finalized-consultation-details.md) | `/consultations`       | Implemented demo subset |
 | S-049 | [Clinical amendment workflow](consultation-management/s-049-clinical-amendment-workflow.md)       | `/consultations`       | Proposed                |

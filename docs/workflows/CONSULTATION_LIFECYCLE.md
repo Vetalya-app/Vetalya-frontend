@@ -1,6 +1,8 @@
 # Consultation lifecycle
 
-The current consultation directory is a metadata workflow. Draft entries are editable by permitted roles. Full clinical authoring, finalized details and amendment workflows remain proposed. The following rules apply to any expanded implementation.
+The current consultation directory is a metadata workflow. Draft entries are editable by permitted roles. From the [Pet chart](PET_CHART.md), the mock workflow can create a draft for the selected Pet or reopen a linked editable consultation in the active clinic location. The chart can show finalized consultation metadata in a read-only view. Structured clinical authoring, finalization and amendments remain proposed. The following rules apply to any expanded implementation.
+
+**Save and draft prescription** first saves the consultation, then opens the prescription draft form carrying the saved visit ID. **Book follow-up** from a finalized visit preselects the Pet and links the resulting booking to that visit.
 
 ```mermaid
 stateDiagram-v2

@@ -1,0 +1,275 @@
+.chart {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-self: start;
+  min-height: 2.5rem;
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand-teal);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.identity h1 {
+  margin: 0;
+  color: var(--brand-navy);
+}
+
+.identity p,
+.record p,
+.summary p,
+.previous p {
+  margin: 0.28rem 0;
+  color: var(--muted);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 0.8rem;
+  color: var(--primary);
+  background: var(--pale-teal);
+}
+
+.scope,
+.actions button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.scope {
+  font-size: 0.88rem;
+}
+
+.scope svg {
+  flex: none;
+}
+
+.actions,
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.actions button {
+  justify-content: center;
+}
+
+.sections {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.sections button[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--pale-teal);
+  font-weight: 650;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+.summary,
+.record,
+.visit {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.2rem;
+  padding: 1rem;
+}
+
+.summary h2 {
+  margin: 0;
+  font-size: 0.91rem;
+  color: var(--muted);
+}
+
+.recordLink {
+  min-height: 2.25rem;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  text-decoration: underline;
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.summary .parentName {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+  margin-bottom: 0.8rem;
+}
+
+.filters label {
+  flex: 1 1 8rem;
+  display: grid;
+  gap: 0.24rem;
+  min-width: 0;
+}
+
+.filters label:first-child {
+  flex-grow: 2;
+  flex-basis: 12rem;
+}
+
+.filters input,
+.filters select {
+  min-width: 0;
+  width: 100%;
+}
+
+.filters label span,
+.visit summary span {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.timeline,
+.recordList {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.visit {
+  padding: 0 0.85rem;
+}
+
+.visit summary {
+  cursor: pointer;
+  padding: 0.85rem 0;
+}
+
+.visit summary span {
+  display: block;
+  margin: 0.3rem 0 0 1rem;
+}
+
+.visit .recordList {
+  margin-bottom: 0.8rem;
+}
+
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.85rem;
+}
+
+.record p {
+  font-size: 0.87rem;
+}
+
+.detailHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.detailHeading h3 {
+  margin: 0;
+}
+
+.previous {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.previous summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.previous ul {
+  padding-left: 1.2rem;
+}
+
+.readOnly {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--warning-surface);
+  color: var(--warning-text);
+}
+
+@media (max-width: 580px) {
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1 1 10rem;
+    min-height: 44px;
+  }
+
+  .record {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .record button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 44px;
+  }
+}
