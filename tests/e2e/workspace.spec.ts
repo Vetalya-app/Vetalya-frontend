@@ -59,7 +59,7 @@ test("book an appointment and check in the Pet", async ({ page }) => {
   await capture(page, "s-022");
   await form.getByLabel("Date", { exact: true }).fill("2026-12-21");
   await form.getByLabel("Time", { exact: true }).fill("12:30");
-  await form.getByLabel("Pet").fill("Bruno");
+  await form.getByLabel("Pet", { exact: true }).fill("Bruno");
   await form.getByLabel("Pet parent").fill("Aarav Sharma");
   await form.getByLabel("Doctor").fill("Dr. Mehta");
   await form.getByLabel("Service").fill("Demo follow-up");
@@ -72,6 +72,9 @@ test("book an appointment and check in the Pet", async ({ page }) => {
   await expect(appointment).toContainText("Confirmed");
   await appointment.getByRole("button", { name: "Check in" }).click();
   await expect(appointment).toContainText("Checked in");
+  await expect(
+    page.getByText("Pet checked in.", { exact: true }),
+  ).toBeVisible();
   await expect(
     appointment.getByRole("button", { name: "Check in" }),
   ).toHaveCount(0);
@@ -128,7 +131,7 @@ test("creates and reopens editable consultation draft metadata", async ({
   const form = page.getByRole("dialog");
   await expect(form).toBeVisible();
   await capture(page, "s-040");
-  await form.getByLabel("Pet").fill("Luna");
+  await form.getByLabel("Pet", { exact: true }).fill("Luna");
   await form.getByLabel("Doctor").fill("Dr. Mehta");
   await form.getByLabel("Reason").fill("Fictional follow-up");
   await form.getByRole("button", { name: "Save record" }).click();
@@ -153,7 +156,7 @@ test("labels draft prescription metadata and presents issued metadata read-only"
   ).toBeVisible();
   await capture(page, "s-051");
   await form.getByLabel("Rx ID").fill("RX-DEMO-03");
-  await form.getByLabel("Pet").fill("Luna");
+  await form.getByLabel("Pet", { exact: true }).fill("Luna");
   await form.getByLabel("Doctor").fill("Dr. Mehta");
   await form.getByRole("button", { name: "Save record" }).click();
   await expect(form).toBeHidden();
@@ -176,7 +179,7 @@ test("saves validated invoice and invited staff metadata", async ({ page }) => {
   await expect(form).toBeVisible();
   await capture(page, "s-065");
   await form.getByLabel("Invoice").fill("DEMO-INV-3");
-  await form.getByLabel("Pet").fill("Luna");
+  await form.getByLabel("Pet", { exact: true }).fill("Luna");
   await form.getByLabel("Amount (₹)").fill("42.50");
   await form.getByLabel("Status").selectOption({ label: "Pending" });
   await form.getByRole("button", { name: "Save record" }).click();
