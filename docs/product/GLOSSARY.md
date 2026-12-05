@@ -6,8 +6,9 @@
 | Membership               | Relationship granting a user roles or permissions in an organization, with location assignments when applicable.                    |
 | Location                 | Physical or operational clinic site belonging to one organization.                                                                  |
 | Veterinarian             | A clinical team member whose professional registration and approval status can be recorded.                                         |
-| Caregiver                | Person associated with a pet who may, when explicitly authorized, receive released records.                                         |
-| Patient                  | Pet whose clinic profile or medical record is managed in an organization.                                                           |
+| Pet                      | A pet whose clinic profile or medical record is managed in an organization.                                                         |
+| Pet parent               | The named contact shown in the pet and appointment demo records.                                                                    |
+| Authorized caregiver     | Person with separately recorded authority to receive an explicitly released record for a pet.                                       |
 | Walk-in                  | Arrival registered without a pre-existing appointment.                                                                              |
 | Consultation             | Clinical encounter with an editable draft and a defined finalization boundary.                                                      |
 | Amendment                | Linked correction preserving the previous finalized record and its authorship.                                                      |

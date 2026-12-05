@@ -13,7 +13,7 @@
 | Implementation status | Implemented demo subset                   |
 | Release phase         | Phase 3 target sequence                   |
 
-**Baseline.** Rx ID, patient, doctor and status metadata only.
+**Baseline.** Rx ID, pet, doctor and status metadata only.
 **Current demo.** Create prescription metadata draft.
 
 ## Business purpose
@@ -43,12 +43,12 @@ The heading identifies the current action. The fields appear in the order below 
 
 Current metadata uses string values in the record service. Fields marked proposed describe the expected target model. Defaults apply to new records and existing records prefill saved values.
 
-| Field          | Label        | Description                 | TypeScript type | Required | Editability | Default        | Example   | Validation                                                   | Source                   | Proposed API property   | Classification | Visibility                        |
-| -------------- | ------------ | --------------------------- | --------------- | -------- | ----------- | -------------- | --------- | ------------------------------------------------------------ | ------------------------ | ----------------------- | -------------- | --------------------------------- |
-| `rx.id`        | Rx ID        | Prescription · rx id        | `string`        | Required | Read-only   | Existing value | RX-1002   | Use an opaque stable identifier or backend-issued reference  | `prescriptions` metadata | `values.prescriptionId` | Clinical       | When the authorized state renders |
-| `patient.name` | Pet          | Patient · pet               | `string`        | Required | Editable    | Blank          | Bruno     | Trim whitespace and require a name or select an existing pet | `prescriptions` metadata | `values.patient`        | Patient        | When the authorized state renders |
-| `vet.name`     | Veterinarian | Veterinarian · veterinarian | `string`        | Required | Editable    | Blank          | Dr. Mehta | Select a veterinarian in scope for linked records            | `prescriptions` metadata | `values.doctor`         | Staff          | When the authorized state renders |
-| `rx.status`    | Status       | Prescription · status       | `string`        | Required | Read-only   | Draft          | Draft     | Draft and issued states require approved transitions         | `prescriptions` metadata | `values.status`         | Clinical       | When the authorized state renders |
+| Field       | Label        | Description                 | TypeScript type | Required | Editability | Default        | Example   | Validation                                                   | Source                   | Frontend field          | Classification | Visibility                        |
+| ----------- | ------------ | --------------------------- | --------------- | -------- | ----------- | -------------- | --------- | ------------------------------------------------------------ | ------------------------ | ----------------------- | -------------- | --------------------------------- |
+| `rx.id`     | Rx ID        | Prescription · rx id        | `string`        | Required | Read-only   | Existing value | RX-1002   | Use an opaque stable identifier or backend-issued reference  | `prescriptions` metadata | `values.prescriptionId` | Clinical       | When the authorized state renders |
+| `pet.name`  | Pet          | Pet · pet                   | `string`        | Required | Editable    | Blank          | Bruno     | Trim whitespace and require a name or select an existing pet | `prescriptions` metadata | `values.pet`            | Pet            | When the authorized state renders |
+| `vet.name`  | Veterinarian | Veterinarian · veterinarian | `string`        | Required | Editable    | Blank          | Dr. Mehta | Select a veterinarian in scope for linked records            | `prescriptions` metadata | `values.doctor`         | Staff          | When the authorized state renders |
+| `rx.status` | Status       | Prescription · status       | `string`        | Required | Read-only   | Draft          | Draft     | Draft and issued states require approved transitions         | `prescriptions` metadata | `values.status`         | Clinical       | When the authorized state renders |
 
 ## User actions
 

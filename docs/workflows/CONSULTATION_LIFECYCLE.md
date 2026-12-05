@@ -13,7 +13,7 @@ stateDiagram-v2
   Amended --> AmendmentDraft: Start another linked amendment
 ```
 
-1. Open an encounter in the active clinic location and identify the patient and clinician.
+1. Open an encounter in the active clinic location and identify the pet and clinician.
 2. Record vitals, history and symptoms, examination, assessment, plan and follow-up when the corresponding fields are approved. Keep private notes in the internal record.
 3. Save draft edits with a revision or precondition token. Field validation must have identifiable controls. If an update conflicts, show the current server state and preserve recoverable local input.
 4. Require an authorized clinician to review and confirm finalization. The server returns the finalized version, recorded clinician and finalized timestamp.

@@ -19,7 +19,7 @@ export function AppointmentDetails({
   onEdit?: () => void;
 }) {
   const {
-    patient = "Appointment",
+    pet = "Appointment",
     date,
     time,
     doctor,
@@ -32,7 +32,7 @@ export function AppointmentDetails({
   return (
     <DetailDrawer title="Appointment details" onClose={onClose}>
       <div className={styles.detailHeader}>
-        <h3>{patient}</h3>
+        <h3>{pet}</h3>
         {status && <StatusBadge value={status} />}
       </div>
       <dl className="details">
@@ -49,7 +49,7 @@ export function AppointmentDetails({
           <dd>{doctor || "—"}</dd>
         </div>
         <div>
-          <dt>Caregiver</dt>
+          <dt>Pet parent</dt>
           <dd>{caregiver || "—"}</dd>
         </div>
         <div>

@@ -9,3 +9,4 @@
 - Added tab-scoped demo sign-in, workspace selection, protected routes and desktop and mobile logout.
 - Added a Day, Week and Month appointment calendar, Asia/Kolkata date and time controls, and date assignment for time-only bookings.
 - Redesigned the clinic dashboard around today’s schedule, with filtered workload links, location-scoped check-in, and compact organization notifications.
+- Renamed clinic navigation and record labels to Pet and Pet parent. Added the `/pets` directory, compatibility with `/patients` bookmarks, and migration of saved fictional records. The HTTP preview uses its existing record paths and field names.

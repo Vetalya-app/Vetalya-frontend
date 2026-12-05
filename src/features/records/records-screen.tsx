@@ -98,9 +98,7 @@ export function RecordsScreen({
       onSuccess: () => {
         setCancelling(undefined);
         setNotice(
-          next === "Cancelled"
-            ? "Appointment cancelled."
-            : "Patient checked in.",
+          next === "Cancelled" ? "Appointment cancelled." : "Pet checked in.",
         );
       },
       onError: () => setCancelling(undefined),
@@ -256,8 +254,8 @@ export function RecordsScreen({
           onClose={() => setCancelling(undefined)}
           onConfirm={() => changeAppointmentStatus(cancelling, "Cancelled")}
         >
-          The appointment for {cancelling.values.patient} will stay in the
-          directory with the Cancelled status.
+          The appointment for {cancelling.values.pet} will stay in the directory
+          with the Cancelled status.
         </ConfirmationDialog>
       )}
       {editor && (editor.kind === "create" || canEdit) && (

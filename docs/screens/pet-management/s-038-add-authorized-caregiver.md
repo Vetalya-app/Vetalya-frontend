@@ -6,7 +6,7 @@
 | --------------------- | ---------------------------------------------------------- |
 | Screen ID             | S-038                                                      |
 | Screen name           | Add authorized caregiver                                   |
-| Module                | Patient management                                         |
+| Module                | Pet management                                             |
 | Route or parent       | `/caregivers`                                              |
 | Presentation          | Record dialog                                              |
 | Implementation file   | Proposed. The workflow has no current implementation file. |
@@ -21,7 +21,7 @@ Explicitly authorize an existing or new caregiver for a pet.
 
 ## Access control
 
-Proposed for an eligible clinic role. Approve exact grants in the role and permission matrix before release. Proposed caregiver assignment permission scoped to the patient organization.
+Proposed for an eligible clinic role. Approve exact grants in the role and permission matrix before release. Proposed caregiver assignment permission scoped to the pet organization.
 
 Use the active organization membership and its selected location where the action requires it.
 
@@ -31,8 +31,8 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/caregivers` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
 
-Related screens are [Patient profile](../patient-management/s-032-patient-profile.md), [Caregiver management](../patient-management/s-037-caregiver-management.md), [Caregiver document release](../prescription-management/s-058-caregiver-document-release.md).
-Related workflow is [Patient Registration](../../workflows/PATIENT_REGISTRATION.md).
+Related screens are [Pet profile](../pet-management/s-032-pet-profile.md), [Caregiver management](../pet-management/s-037-caregiver-management.md), [Caregiver document release](../prescription-management/s-058-caregiver-document-release.md).
+Related workflow is [Pet Registration](../../workflows/PET_REGISTRATION.md).
 
 ## UI structure
 
@@ -44,7 +44,7 @@ The table describes the target workflow. A current source is identified where ap
 
 | Field                    | Label                 | Description                       | TypeScript type | Required | Editability | Default | Example              | Validation                                                                | Source          | Proposed API property    | Classification   | Visibility                        |
 | ------------------------ | --------------------- | --------------------------------- | --------------- | -------- | ----------- | ------- | -------------------- | ------------------------------------------------------------------------- | --------------- | ------------------------ | ---------------- | --------------------------------- |
-| `patient.name`           | Pet                   | Patient · pet                     | `string`        | Required | Editable    | Blank   | Bruno                | Trim whitespace and require a name or select an existing pet              | Proposed entity | `patient.name`           | Patient          | When the authorized state renders |
+| `pet.name`               | Pet                   | Pet · pet                         | `string`        | Required | Editable    | Blank   | Bruno                | Trim whitespace and require a name or select an existing pet              | Proposed entity | `pet.name`               | Pet              | When the authorized state renders |
 | `caregiver.name`         | Caregiver             | Caregiver · caregiver             | `string`        | Required | Editable    | Blank   | Aarav Sharma         | Trim and require a name or select an existing caregiver                   | Proposed entity | `caregiver.name`         | Personal         | When the authorized state renders |
 | `caregiver.phone`        | Phone                 | Caregiver · phone                 | `string`        | Required | Editable    | Blank   | +1 202 555 0142      | Accept usable international or Indian format and normalize when supported | Proposed entity | `caregiver.phone`        | Personal contact | When the authorized state renders |
 | `caregiver.relationship` | Relationship          | Caregiver · relationship          | `string`        | Optional | Editable    | Blank   | Authorized caregiver | Use the approved relationship taxonomy                                    | Proposed entity | `caregiver.relationship` | Personal         | When available or applicable      |

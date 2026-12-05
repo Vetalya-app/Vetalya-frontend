@@ -20,8 +20,8 @@ const platform = {
   kind: "platform",
   role: "PLATFORM_ADMIN",
 } as const satisfies RequestScope;
-const patient = {
-  ...initialValues("patients"),
+const pet = {
+  ...initialValues("pets"),
   pet: "Maple",
   speciesBreed: "Dog / Indie",
   caregiver: "Demo caregiver",
@@ -29,29 +29,33 @@ const patient = {
 
 it("isolates fixture identities and keeps writes inside the selected organization", async () => {
   const repository = createMockRepository(newStorage());
-  const green = await repository.list("patients", main);
-  const mumbai = await repository.list("patients", solo);
-  expect(green.items.some(({ values }) => values.pet === "Bruno")).toBe(true);
+  const green = await repository.list("pets", main);
+  const mumbai = await repository.list("pets", solo);
+  expect(
+    green.items.find(({ values }) => values.pet === "Bruno"),
+  ).toMatchObject({
+    id: "fixture-green-paws-patients-1",
+  });
   expect(mumbai.items.map(({ values }) => values.pet)).toEqual(["Pepper"]);
 
   const foreign = green.items[0]!;
   await expect(
-    repository.write("patients", solo, {
+    repository.write("pets", solo, {
       kind: "update",
       id: foreign.id,
       revision: foreign.revision,
-      values: patient,
+      values: pet,
     }),
   ).rejects.toMatchObject({
     status: 404,
     code: "NOT_FOUND",
   });
-  await repository.write("patients", solo, { kind: "create", values: patient });
+  await repository.write("pets", solo, { kind: "create", values: pet });
   await expect(
-    repository.list("patients", main, { search: "Maple" }),
+    repository.list("pets", main, { search: "Maple" }),
   ).resolves.toMatchObject({ total: 0 });
   await expect(
-    repository.list("patients", solo, { search: "Maple" }),
+    repository.list("pets", solo, { search: "Maple" }),
   ).resolves.toMatchObject({ total: 1 });
 });
 
@@ -72,7 +76,7 @@ it("uses the location when listing appointments and applies search, sort and pag
     repository.list("appointments", { ...main, locationId: "pune-east" }),
   ).resolves.toMatchObject({ total: 0 });
   await expect(
-    repository.list("patients", { ...main, locationId: "mumbai-main" }),
+    repository.list("pets", { ...main, locationId: "mumbai-main" }),
   ).rejects.toMatchObject({ status: 403, code: "INVALID_SCOPE" });
 });
 
@@ -80,21 +84,16 @@ it("blocks unauthorized writes and retains reads under subscription expiry", asy
   const repository = createMockRepository(newStorage());
   await expect(
     repository.write(
-      "patients",
+      "pets",
       { ...main, role: "VETERINARY_ASSISTANT" },
-      { kind: "create", values: patient },
+      { kind: "create", values: pet },
     ),
   ).rejects.toMatchObject({ status: 403, code: "FORBIDDEN" });
   await expect(
-    repository.list("patients", main, {}, "expired"),
+    repository.list("pets", main, {}, "expired"),
   ).resolves.toMatchObject({ total: expect.any(Number) });
   await expect(
-    repository.write(
-      "patients",
-      main,
-      { kind: "create", values: patient },
-      "expired",
-    ),
+    repository.write("pets", main, { kind: "create", values: pet }, "expired"),
   ).rejects.toMatchObject({ status: 403, code: "SUBSCRIPTION_EXPIRED" });
   await expect(repository.list("admin/audit", main)).rejects.toMatchObject({
     status: 403,
@@ -159,7 +158,7 @@ it("keeps older appointment dates absent until explicitly assigned", async () =>
     values: { status: "Checked in" },
   });
   expect(checkedIn.values.date).toBeUndefined();
-  expect(checkedIn.values.patient).toBe("Sample pet");
+  expect(checkedIn.values.pet).toBe("Sample pet");
 
   const reloaded = createMockRepository(storage);
   const scheduled = await reloaded.write("appointments", main, {
@@ -187,7 +186,7 @@ it("persists a new booking date and keeps it through a partial status update", a
     values: {
       date: "2027-04-14",
       time: "13:40",
-      patient: "Sample pet",
+      pet: "Sample pet",
       caregiver: "Sample caregiver",
       doctor: "Dr. Fixture",
       service: "Check-up",
@@ -263,15 +262,90 @@ it("imports compatible legacy data and resets to fixtures without reimporting", 
   );
   const repository = createMockRepository(storage);
 
-  await expect(repository.list("patients", main)).resolves.toMatchObject({
+  await expect(repository.list("pets", main)).resolves.toMatchObject({
     total: 1,
-    items: [{ values: { pet: "Maple" } }],
+    items: [{ id: "legacy-patients-1", values: { pet: "Maple" } }],
   });
   repository.reset();
   await expect(
-    createMockRepository(storage).list("patients", main, { search: "Bruno" }),
+    createMockRepository(storage).list("pets", main, { search: "Bruno" }),
   ).resolves.toMatchObject({ total: 1 });
   expect(storage.getItem("vetalya-demo-v1")).toContain("Maple");
+});
+
+it("migrates saved v2 pets and appointments without losing identity, revision, date or scope", async () => {
+  const storage = newStorage();
+  const savedPet = { id: "saved-maple", revision: 4, values: pet };
+  const canonicalValues = {
+    pet: "Maple",
+    caregiver: "Fictional pet parent",
+    doctor: "Dr. Fixture",
+    service: "Check-up",
+    date: "2027-04-14",
+    time: "13:40",
+    status: "Confirmed",
+  };
+  const { pet: petName, ...otherValues } = canonicalValues;
+  const legacyBooking = {
+    id: "saved-booking",
+    revision: 3,
+    values: { ...otherValues, patient: petName },
+  };
+  const eastBooking = {
+    id: "saved-east-booking",
+    revision: 2,
+    values: { ...otherValues, pet: "Pepper", patient: "Old name" },
+  };
+  const legacySnapshot = JSON.stringify({
+    "green-paws:patients": [savedPet],
+    "green-paws/pune-main:appointments": [legacyBooking],
+    "green-paws/pune-east:appointments": [eastBooking],
+  });
+  storage.setItem("vetalya-demo-v2", legacySnapshot);
+  const repository = createMockRepository(storage);
+
+  await expect(repository.list("pets", main)).resolves.toMatchObject({
+    items: [savedPet],
+  });
+  await expect(
+    repository.list("pets", solo, { search: "Maple" }),
+  ).resolves.toMatchObject({ total: 0 });
+  const mainAppointments = await repository.list("appointments", main);
+  expect(mainAppointments.items).toEqual([
+    { ...legacyBooking, values: canonicalValues },
+  ]);
+  const eastAppointments = await repository.list("appointments", {
+    ...main,
+    locationId: "pune-east",
+  });
+  expect(eastAppointments.items).toEqual([
+    { ...eastBooking, values: { ...otherValues, pet: "Pepper" } },
+  ]);
+
+  const updated = await repository.write("appointments", main, {
+    kind: "update",
+    id: legacyBooking.id,
+    revision: legacyBooking.revision,
+    values: { status: "Checked in" },
+  });
+  expect(updated).toEqual({
+    id: legacyBooking.id,
+    revision: legacyBooking.revision + 1,
+    values: { ...canonicalValues, status: "Checked in" },
+  });
+  const snapshot = JSON.parse(storage.getItem("vetalya-demo-v3") ?? "{}");
+  expect(snapshot).toHaveProperty("green-paws:pets", [savedPet]);
+  expect(snapshot).not.toHaveProperty("green-paws:patients");
+  expect(storage.getItem("vetalya-demo-v2")).toBe(legacySnapshot);
+
+  const reloaded = createMockRepository(storage);
+  await expect(reloaded.list("appointments", main)).resolves.toMatchObject({
+    items: [updated],
+  });
+  reloaded.reset();
+  await expect(
+    createMockRepository(storage).list("pets", main, { search: "Maple" }),
+  ).resolves.toMatchObject({ total: 0 });
 });
 
 it("copies a verification submission to the platform queue and retains the review in audit", async () => {

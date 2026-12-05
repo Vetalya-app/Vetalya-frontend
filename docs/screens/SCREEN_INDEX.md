@@ -4,6 +4,8 @@ This index covers 113 target screens and major states. The starting demo had 58 
 
 The [Phase 0 feature inventory](../product/FEATURE_INVENTORY.md) preserves baseline evidence. The [MVP scope](../product/MVP_SCOPE.md) records the product approval boundary.
 
+The Pets directory and its dialogs use `/pets`. Historical screenshots may show earlier wording. See the [bookmark and sign-in compatibility rules](../architecture/ROUTING_ARCHITECTURE.md#demo-navigation-and-route-protection).
+
 ## Authentication and onboarding
 
 | ID    | Screen                                                                                                                  | Target route or parent | Demo coverage               |
@@ -44,23 +46,23 @@ The [Phase 0 feature inventory](../product/FEATURE_INVENTORY.md) preserves basel
 | S-024 | [Reschedule appointment](appointment-management/s-024-reschedule-appointment.md) | `/calendar`, `/appointments` | Implemented demo subset |
 | S-025 | [Cancel appointment](appointment-management/s-025-cancel-appointment.md)         | `/appointments`              | Implemented demo subset |
 | S-026 | [Walk-in registration](appointment-management/s-026-walk-in-registration.md)     | `/appointments`              | Implemented demo subset |
-| S-027 | [Patient check-in](appointment-management/s-027-patient-check-in.md)             | `/appointments`              | Implemented demo subset |
+| S-027 | [Pet check-in](appointment-management/s-027-pet-check-in.md)                     | `/appointments`              | Implemented demo subset |
 | S-028 | [Waiting queue](appointment-management/s-028-waiting-queue.md)                   | `/appointments`              | Implemented demo subset |
 
-## Patient management
+## Pet management
 
-| ID    | Screen                                                                                                 | Target route or parent | Demo coverage           |
-| ----- | ------------------------------------------------------------------------------------------------------ | ---------------------- | ----------------------- |
-| S-029 | [Patient directory](patient-management/s-029-patient-directory.md)                                     | `/patients`            | Implemented demo subset |
-| S-030 | [Register new pet](patient-management/s-030-register-new-pet.md)                                       | `/patients`            | Implemented demo subset |
-| S-031 | [Edit pet details](patient-management/s-031-edit-pet-details.md)                                       | `/patients`            | Implemented demo subset |
-| S-032 | [Patient profile](patient-management/s-032-patient-profile.md)                                         | `/patients`            | Implemented demo subset |
-| S-033 | [Medical history](patient-management/s-033-medical-history.md)                                         | `/patients`            | Proposed                |
-| S-034 | [Vaccination history](patient-management/s-034-vaccination-history.md)                                 | `/patients`            | Proposed                |
-| S-035 | [Allergy and health-alert management](patient-management/s-035-allergy-and-health-alert-management.md) | `/patients`            | Proposed                |
-| S-036 | [Document history](patient-management/s-036-document-history.md)                                       | `/patients`            | Proposed                |
-| S-037 | [Caregiver management](patient-management/s-037-caregiver-management.md)                               | `/caregivers`          | Implemented demo subset |
-| S-038 | [Add authorized caregiver](patient-management/s-038-add-authorized-caregiver.md)                       | `/caregivers`          | Proposed                |
+| ID    | Screen                                                                                             | Target route or parent | Demo coverage           |
+| ----- | -------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------- |
+| S-029 | [Pet directory](pet-management/s-029-pet-directory.md)                                             | `/pets`                | Implemented demo subset |
+| S-030 | [Register new pet](pet-management/s-030-register-new-pet.md)                                       | `/pets`                | Implemented demo subset |
+| S-031 | [Edit pet details](pet-management/s-031-edit-pet-details.md)                                       | `/pets`                | Implemented demo subset |
+| S-032 | [Pet profile](pet-management/s-032-pet-profile.md)                                                 | `/pets`                | Implemented demo subset |
+| S-033 | [Medical history](pet-management/s-033-medical-history.md)                                         | `/pets`                | Proposed                |
+| S-034 | [Vaccination history](pet-management/s-034-vaccination-history.md)                                 | `/pets`                | Proposed                |
+| S-035 | [Allergy and health-alert management](pet-management/s-035-allergy-and-health-alert-management.md) | `/pets`                | Proposed                |
+| S-036 | [Document history](pet-management/s-036-document-history.md)                                       | `/pets`                | Proposed                |
+| S-037 | [Caregiver management](pet-management/s-037-caregiver-management.md)                               | `/caregivers`          | Implemented demo subset |
+| S-038 | [Add authorized caregiver](pet-management/s-038-add-authorized-caregiver.md)                       | `/caregivers`          | Proposed                |
 
 ## Consultation management
 

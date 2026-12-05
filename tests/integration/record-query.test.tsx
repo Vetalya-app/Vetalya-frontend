@@ -12,21 +12,21 @@ import {
 } from "@/providers/workspace-provider";
 
 const values = {
-  ...initialValues("patients"),
+  ...initialValues("pets"),
   pet: "Maple",
   speciesBreed: "Dog / Indie",
   caregiver: "Demo caregiver",
 };
 
-function PatientDirectory() {
-  const patients = useRecords("patients");
-  const write = useWriteRecord("patients");
+function PetDirectory() {
+  const pets = useRecords("pets");
+  const write = useWriteRecord("pets");
   const { setOrganization } = useWorkspace();
 
   return (
     <>
       <ul>
-        {patients.data?.items.map(({ id, values }) => (
+        {pets.data?.items.map(({ id, values }) => (
           <li key={id}>{values.pet}</li>
         ))}
       </ul>
@@ -56,7 +56,7 @@ afterEach(() => {
 it("refetches the list after a write and shows only the newly selected scope", async () => {
   render(
     <WorkspaceProvider>
-      <PatientDirectory />
+      <PetDirectory />
     </WorkspaceProvider>,
   );
   expect(await screen.findByText("Bruno")).toBeInTheDocument();

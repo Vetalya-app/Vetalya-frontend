@@ -1,14 +1,16 @@
 # Role and permission matrix
 
+The Pets directory and registration use the existing `patient.read`, `patient.create` and `patient.update` capability keys. See the [Pet record compatibility contract](../api/REQUEST_RESPONSE_CONTRACTS.md#pet-record-compatibility).
+
 The [frontend role rules](../../src/lib/permissions/permissions.ts) implement the following demo grants. An individual can hold memberships in several organizations. The active organization membership determines clinic permissions and available locations, and platform permissions come from a separate context.
 
 | Role                   | Grants                                                                                                                                                                     |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ORGANIZATION_ADMIN`   | All front desk, clinical and management grants.                                                                                                                            |
 | `CLINIC_MANAGER`       | All front desk grants. Clinical grants except `consultation.finalize`, `prescription.issue` and `clinical_record.release`. Management grants except `subscription.manage`. |
-| `VETERINARIAN`         | All clinical grants. Dashboard read, appointment read/create/update, patient read/create/update, notifications read, schedule read and verification submit.                |
+| `VETERINARIAN`         | All clinical grants. Dashboard read, appointment read/create/update, pet read/create/update, notifications read, schedule read and verification submit.                    |
 | `RECEPTIONIST`         | All front desk grants.                                                                                                                                                     |
-| `VETERINARY_ASSISTANT` | Dashboard read, appointment read, patient read, notifications read and schedule read.                                                                                      |
+| `VETERINARY_ASSISTANT` | Dashboard read, appointment read, pet read, notifications read and schedule read.                                                                                          |
 | `PLATFORM_ADMIN`       | All platform grants. Clinical access requires a separately authorized clinic membership.                                                                                   |
 
 | Grant group | Permission identifiers                                                                                                                                                                                             |

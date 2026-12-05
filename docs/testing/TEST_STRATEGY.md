@@ -7,7 +7,7 @@ Use three complementary layers. Vitest unit cases run business rules in isolatio
 | Invalid values, amounts and schedule ranges         | Unit                          | Form and service validation rules reject invalid input                               |
 | Role and access mismatch                            | Unit and integration          | Role permission checks and repository rejection agree                                |
 | HTTP failures, invalid responses and unsafe retries | Integration                   | Problem parsing, cancellation, correlation, request deadline and one write attempt   |
-| Tenant scope leaks                                  | Integration and browser       | Service rejects foreign IDs and the directory changes patients after scope selection |
+| Tenant scope leaks                                  | Integration and browser       | Service rejects foreign IDs and the directory changes pets after scope selection     |
 | Concurrent stale updates                            | Integration                   | Revision mismatch rejects the stale command                                          |
 | Appointment status drift                            | Unit, integration and browser | Check-in and cancellation persist and invalid or stale changes fail                  |
 | Demo record durability                              | Integration and browser       | Legacy data migration, reset and reload are observable through normal reads          |

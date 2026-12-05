@@ -110,6 +110,25 @@ test("ignores a return destination outside the workspace", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard$/);
 });
 
+test("resumes a legacy Pets destination saved in a login link", async ({
+  page,
+}) => {
+  const returnTo = new URLSearchParams({
+    returnTo: "/patients?source=legacy-login#directory",
+  });
+  await page.goto(`/login?${returnTo}`);
+  await submitDemoCredentials(page);
+  await chooseDemoWorkspace(page);
+
+  await expect(page).toHaveURL(/\/pets\?source=legacy-login#directory$/);
+  await expect(
+    page.getByRole("heading", { name: "Pets", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Pets", exact: true }),
+  ).toHaveAttribute("href", "/pets");
+});
+
 test("logout blocks Back and direct routes while preserving fictional records", async ({
   page,
 }) => {
@@ -131,12 +150,12 @@ test("logout blocks Back and direct routes while preserving fictional records", 
     window.addEventListener("pageshow", detectProtectedContent);
   });
 
-  await openDemoWorkspace(page, "/patients");
+  await openDemoWorkspace(page, "/pets");
   await page.getByRole("button", { name: "Add record" }).click();
   const form = page.getByRole("dialog");
   await form.getByLabel("Pet", { exact: true }).fill("Indigo");
   await form.getByLabel("Species / breed").fill("Cat / Indie");
-  await form.getByLabel("Caregiver").fill("Fictional caregiver");
+  await form.getByLabel("Pet parent").fill("Fictional pet parent");
   await form.getByRole("button", { name: "Save record" }).click();
   await expect(
     page.getByRole("row").filter({ hasText: "Indigo" }),
@@ -168,16 +187,15 @@ test("logout blocks Back and direct routes while preserving fictional records", 
   await page.goBack();
   await expect(page).toHaveURL(
     (url) =>
-      url.pathname === "/login" &&
-      url.searchParams.get("returnTo") === "/patients",
+      url.pathname === "/login" && url.searchParams.get("returnTo") === "/pets",
   );
   await expect(page.getByRole("table")).toHaveCount(0);
 
-  await page.goto("/patients");
+  await page.goto("/patients?source=bookmark#directory");
   await expect(page).toHaveURL(
     (url) =>
       url.pathname === "/login" &&
-      url.searchParams.get("returnTo") === "/patients",
+      url.searchParams.get("returnTo") === "/pets?source=bookmark#directory",
   );
   await expect(page.getByRole("table")).toHaveCount(0);
   expect(
@@ -191,7 +209,7 @@ test("logout blocks Back and direct routes while preserving fictional records", 
 
   await submitDemoCredentials(page);
   await chooseDemoWorkspace(page);
-  await expect(page).toHaveURL(/\/patients$/);
+  await expect(page).toHaveURL(/\/pets\?source=bookmark#directory$/);
   await expect(
     page.getByRole("row").filter({ hasText: "Indigo" }),
   ).toBeVisible();

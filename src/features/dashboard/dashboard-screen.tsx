@@ -41,7 +41,7 @@ import { TodaySchedule } from "./today-schedule";
 import styles from "./dashboard.module.css";
 
 type Editor = {
-  resource: "appointments" | "patients" | "consultations" | "prescriptions";
+  resource: "appointments" | "pets" | "consultations" | "prescriptions";
   record?: ResourceRecord;
 };
 
@@ -120,7 +120,7 @@ function ClinicOverview() {
   }>();
   const [filters, setFilters] = useState({ doctor: "", status: "" });
   const bookingAccess = useRecordAccess("appointments");
-  const patientAccess = useRecordAccess("patients");
+  const petAccess = useRecordAccess("pets");
   const consultationAccess = useRecordAccess("consultations");
   const prescriptionAccess = useRecordAccess("prescriptions");
   const notificationAccess = useRecordAccess("notifications");
@@ -155,7 +155,7 @@ function ClinicOverview() {
     transition.mutate(appointmentStatusWrite(record, "Checked in"), {
       onSuccess: () =>
         setNotice({
-          message: `${record.values.patient || "Patient"} checked in.`,
+          message: `${record.values.pet || "Pet"} checked in.`,
         }),
     });
   }
@@ -183,10 +183,10 @@ function ClinicOverview() {
             }
           : { message: "Appointment saved." },
       );
-    } else if (editor?.resource === "patients") {
+    } else if (editor?.resource === "pets") {
       setNotice({
-        message: `${record.values.pet || "Patient"} registered.`,
-        destination: { href: "/patients", label: "View patients" },
+        message: `${record.values.pet || "Pet"} registered.`,
+        destination: { href: "/pets", label: "View Pets" },
       });
     } else {
       setNotice({ message: "Record saved." });
@@ -207,7 +207,7 @@ function ClinicOverview() {
             <time dateTime={today}>{formatAppointmentDate(today)}</time>
           </p>
         </div>
-        {(bookingAccess.create || patientAccess.create) && (
+        {(bookingAccess.create || petAccess.create) && (
           <div className={styles.headerActions}>
             {bookingAccess.create && (
               <button
@@ -219,13 +219,13 @@ function ClinicOverview() {
                 Book appointment
               </button>
             )}
-            {patientAccess.create && (
+            {petAccess.create && (
               <button
                 type="button"
-                onClick={() => openEditor({ resource: "patients" })}
+                onClick={() => openEditor({ resource: "pets" })}
               >
                 <PawPrint size={16} aria-hidden="true" />
-                Register patient
+                Register Pet
               </button>
             )}
           </div>

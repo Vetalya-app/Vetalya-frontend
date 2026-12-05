@@ -20,7 +20,7 @@ See [app shell](../../src/components/layout/app-shell.tsx) and [guards](../../sr
 
 ```tsx
 <PermissionGuard permission="patient.read">
-  <PatientDirectory />
+  <PetDirectory />
 </PermissionGuard>
 ```
 
@@ -67,7 +67,7 @@ Source modules are [form field](../../src/components/ui/form-field.tsx), [date p
 <FilterBar>
   <SearchInput value={search} onChange={setSearch} />
 </FilterBar>
-<DataTable label="Patient directory" rows={patients} columns={patientColumns} />
+<DataTable label="Pet directory" rows={pets} columns={petColumns} />
 <Pagination page={page} pageSize={pageSize} total={total} onChange={setPage} />
 ```
 
@@ -77,7 +77,7 @@ These interfaces are illustrative and subject to workflow approval. Create a sha
 
 | Component        | Proposed inputs and variants                                                                        | Behavior and usage                                                                                                      |
 | ---------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| PatientSummary   | Patient identifier, demographics, caregiver context and permitted clinical alerts.                  | Compose in an encounter header after checking clinical and organization visibility.                                     |
+| PetSummary       | Pet identifier, demographics, caregiver context and permitted clinical alerts.                      | Compose in an encounter header after checking clinical and organization visibility.                                     |
 | ClinicalTimeline | Authorized entries, sort order, scope and selected revision.                                        | Show encounter dates, authorship and linked amendments in chronological context.                                        |
 | AuditTimeline    | Authorized events containing actor, timestamp, type and subject identifier.                         | View audit history with stable event labels and correct scope.                                                          |
 | DocumentPreview  | Document revision, draft or issued state, metadata, safe print action and optional release history. | Apply the draft warning to preview and print. Use the selected finalized revision when preparing an authorized release. |

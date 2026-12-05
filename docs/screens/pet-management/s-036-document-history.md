@@ -6,9 +6,9 @@
 | --------------------- | ---------------------------------------------------------- |
 | Screen ID             | S-036                                                      |
 | Screen name           | Document history                                           |
-| Module                | Patient management                                         |
-| Route or parent       | `/patients`                                                |
-| Presentation          | Patient profile tab                                        |
+| Module                | Pet management                                             |
+| Route or parent       | `/pets`                                                    |
+| Presentation          | Pet profile tab                                            |
 | Implementation file   | Proposed. The workflow has no current implementation file. |
 | Implementation status | Proposed                                                   |
 | Release phase         | Phase 3 target sequence                                    |
@@ -29,10 +29,10 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 ## Entry and exit points
 
-Enter from `/patients` when the parent route or workflow is available. Use parent navigation or the available recovery action.
+Enter from `/pets` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Patient profile](../patient-management/s-032-patient-profile.md), [Prescription document preview](../prescription-management/s-056-prescription-document-preview.md), [Caregiver document release](../prescription-management/s-058-caregiver-document-release.md).
-Related workflow is [Patient Registration](../../workflows/PATIENT_REGISTRATION.md).
+Related screens are [Pet profile](../pet-management/s-032-pet-profile.md), [Prescription document preview](../prescription-management/s-056-prescription-document-preview.md), [Caregiver document release](../prescription-management/s-058-caregiver-document-release.md).
+Related workflow is [Pet Registration](../../workflows/PET_REGISTRATION.md).
 
 ## UI structure
 

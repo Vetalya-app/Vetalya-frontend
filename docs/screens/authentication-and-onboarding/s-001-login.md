@@ -38,7 +38,7 @@ The page includes the Vetalya brand, fictional account details, Email and Passwo
 | ---------- | -------- | --------------- | -------- | ----------- | ------------------ | -------------------------------------------------------------------- | ----------------- | -------------------- |
 | `email`    | Email    | `string`        | Yes      | Editable    | `demo@example.com` | Valid email and a match for the fictional account                    | Demo sign-in form | Fictional identity   |
 | `password` | Password | `string`        | Yes      | Editable    | `vetalya-demo`     | Nonempty and a match for the published password                      | Demo sign-in form | Fictional credential |
-| `returnTo` |          | `string`        | No       | URL         | `/patients`        | Recognized internal route, checked for access after workspace choice | Route             | Navigation           |
+| `returnTo` |          | `string`        | No       | URL         | `/pets`            | Recognized internal route, checked for access after workspace choice | Route             | Navigation           |
 
 ## User actions
 
@@ -73,7 +73,7 @@ Email and Password have visible labels. Validation identifies the relevant input
 
 ## Acceptance criteria
 
-- Given a signed-out visitor opens `/patients`, when sign-in is required, then the page presents Demo sign in and preserves `/patients` as the requested destination.
+- Given a signed-out visitor opens `/pets`, when sign-in is required, then the page presents Demo sign in and preserves `/pets` as the requested destination.
 - Given a visitor submits the fictional account and an incorrect password, when validation runs, then the page stays at sign-in and exposes the credential error.
 - Given a visitor submits the fictional account and password, when validation succeeds, then workspace selection opens.
 

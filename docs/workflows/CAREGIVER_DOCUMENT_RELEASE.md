@@ -15,6 +15,6 @@ flowchart LR
   H --> I["Show release history"]
 ```
 
-The caller must have `clinical_record.release` and access to the active organization and patient context. The document must be in an eligible finalized state, and the caregiver must have recorded authority for the patient. Review should show exactly the selected revision and recipient, with the privacy boundary for internal notes enforced by the document representation.
+The caller must have `clinical_record.release` and access to the active organization and pet context. The document must be in an eligible finalized state, and the caregiver must have recorded authority for the pet. Review should show exactly the selected revision and recipient, with the privacy boundary for internal notes enforced by the document representation.
 
 A successful release displays the recipient, released revision, releasing user and timestamp. The backend must create an audit event and use the approved rule for duplicate or replayed release requests. A caregiver retains access to previously released versions according to the historical access policy. See [subscription expiry access](SUBSCRIPTION_EXPIRY_ACCESS.md).

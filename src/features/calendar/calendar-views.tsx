@@ -48,7 +48,7 @@ export function AppointmentCard({
   record: ResourceRecord;
   onOpen: (record: ResourceRecord) => void;
 }) {
-  const { patient = "Appointment", time = "", status = "" } = record.values;
+  const { pet = "Appointment", time = "", status = "" } = record.values;
   return (
     <button
       type="button"
@@ -56,7 +56,7 @@ export function AppointmentCard({
       data-status={status}
       onClick={() => onOpen(record)}
     >
-      <span className={styles.patient}>{patient}</span>
+      <span className={styles.pet}>{pet}</span>
       <span className={styles.cardTime}>
         {time ? formatAppointmentTime(time) : "Time unspecified"}
       </span>

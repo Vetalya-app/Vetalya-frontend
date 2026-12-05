@@ -6,9 +6,9 @@
 | --------------------- | ---------------------------------------------------------- |
 | Screen ID             | S-033                                                      |
 | Screen name           | Medical history                                            |
-| Module                | Patient management                                         |
-| Route or parent       | `/patients`                                                |
-| Presentation          | Patient profile tab                                        |
+| Module                | Pet management                                             |
+| Route or parent       | `/pets`                                                    |
+| Presentation          | Pet profile tab                                            |
 | Implementation file   | Proposed. The workflow has no current implementation file. |
 | Implementation status | Proposed                                                   |
 | Release phase         | Phase 3 target sequence                                    |
@@ -21,7 +21,7 @@ Review authorized finalized medical records.
 
 ## Access control
 
-Proposed for an eligible clinic role. Approve exact grants in the role and permission matrix before release. Proposed clinical access tied to the active organization and patient record.
+Proposed for an eligible clinic role. Approve exact grants in the role and permission matrix before release. Proposed clinical access tied to the active organization and pet record.
 
 Use the active organization membership and its selected location where the action requires it.
 
@@ -29,10 +29,10 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 ## Entry and exit points
 
-Enter from `/patients` when the parent route or workflow is available. Use parent navigation or the available recovery action.
+Enter from `/pets` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Patient profile](../patient-management/s-032-patient-profile.md), [Finalized consultation details](../consultation-management/s-048-finalized-consultation-details.md), [Clinical amendment workflow](../consultation-management/s-049-clinical-amendment-workflow.md).
-Related workflow is [Patient Registration](../../workflows/PATIENT_REGISTRATION.md).
+Related screens are [Pet profile](../pet-management/s-032-pet-profile.md), [Finalized consultation details](../consultation-management/s-048-finalized-consultation-details.md), [Clinical amendment workflow](../consultation-management/s-049-clinical-amendment-workflow.md).
+Related workflow is [Pet Registration](../../workflows/PET_REGISTRATION.md).
 
 ## UI structure
 

@@ -4,7 +4,7 @@ import { openDemoWorkspace } from "./demo-auth";
 test("switch organizations without displaying previous tenant records", async ({
   page,
 }) => {
-  await openDemoWorkspace(page, "/patients");
+  await openDemoWorkspace(page, "/pets");
   const table = page.getByRole("table");
   await expect(table.getByText("Bruno", { exact: true })).toBeVisible();
 
@@ -22,10 +22,8 @@ test("switch organizations without displaying previous tenant records", async ({
   await expect(table.getByText("Pepper", { exact: true })).toHaveCount(0);
 });
 
-test("register a patient and reopen the record after reload", async ({
-  page,
-}) => {
-  await openDemoWorkspace(page, "/patients");
+test("register a Pet and reopen the record after reload", async ({ page }) => {
+  await openDemoWorkspace(page, "/pets");
   await page.getByRole("button", { name: "Add record" }).click();
 
   const form = page.getByRole("dialog");
@@ -36,7 +34,7 @@ test("register a patient and reopen the record after reload", async ({
   await expect(form.getByText("Enter pet.")).toBeVisible();
   await form.getByLabel("Pet", { exact: true }).fill("Maple");
   await form.getByLabel("Species / breed").fill("Dog / Indie");
-  await form.getByLabel("Caregiver").fill("Fictional caregiver");
+  await form.getByLabel("Pet parent").fill("Fictional pet parent");
   await form.getByLabel("Phone").fill("+12025550123");
   await form.getByLabel("Status").selectOption({ label: "Active" });
   await form.getByRole("button", { name: "Save record" }).click();
@@ -52,7 +50,7 @@ test("register a patient and reopen the record after reload", async ({
   await capture(page, "s-031");
 });
 
-test("book an appointment and check in the patient", async ({ page }) => {
+test("book an appointment and check in the Pet", async ({ page }) => {
   await openDemoWorkspace(page, "/appointments");
   await page.getByRole("button", { name: "Add record" }).click();
 
@@ -61,8 +59,8 @@ test("book an appointment and check in the patient", async ({ page }) => {
   await capture(page, "s-022");
   await form.getByLabel("Date", { exact: true }).fill("2026-12-21");
   await form.getByLabel("Time", { exact: true }).fill("12:30");
-  await form.getByLabel("Patient").fill("Bruno");
-  await form.getByLabel("Caregiver").fill("Aarav Sharma");
+  await form.getByLabel("Pet").fill("Bruno");
+  await form.getByLabel("Pet parent").fill("Aarav Sharma");
   await form.getByLabel("Doctor").fill("Dr. Mehta");
   await form.getByLabel("Service").fill("Demo follow-up");
   await form.getByRole("button", { name: "Save record" }).click();
@@ -130,7 +128,7 @@ test("creates and reopens editable consultation draft metadata", async ({
   const form = page.getByRole("dialog");
   await expect(form).toBeVisible();
   await capture(page, "s-040");
-  await form.getByLabel("Patient").fill("Luna");
+  await form.getByLabel("Pet").fill("Luna");
   await form.getByLabel("Doctor").fill("Dr. Mehta");
   await form.getByLabel("Reason").fill("Fictional follow-up");
   await form.getByRole("button", { name: "Save record" }).click();
@@ -155,7 +153,7 @@ test("labels draft prescription metadata and presents issued metadata read-only"
   ).toBeVisible();
   await capture(page, "s-051");
   await form.getByLabel("Rx ID").fill("RX-DEMO-03");
-  await form.getByLabel("Patient").fill("Luna");
+  await form.getByLabel("Pet").fill("Luna");
   await form.getByLabel("Doctor").fill("Dr. Mehta");
   await form.getByRole("button", { name: "Save record" }).click();
   await expect(form).toBeHidden();
@@ -178,7 +176,7 @@ test("saves validated invoice and invited staff metadata", async ({ page }) => {
   await expect(form).toBeVisible();
   await capture(page, "s-065");
   await form.getByLabel("Invoice").fill("DEMO-INV-3");
-  await form.getByLabel("Patient").fill("Luna");
+  await form.getByLabel("Pet").fill("Luna");
   await form.getByLabel("Amount (₹)").fill("42.50");
   await form.getByLabel("Status").selectOption({ label: "Pending" });
   await form.getByRole("button", { name: "Save record" }).click();
@@ -198,10 +196,10 @@ test("saves validated invoice and invited staff metadata", async ({ page }) => {
   ).toContainText("Invited");
 });
 
-test("retains patient reads and removes writes when a subscription expires", async ({
+test("retains Pet reads and removes writes when a subscription expires", async ({
   page,
 }) => {
-  await openDemoWorkspace(page, "/patients");
+  await openDemoWorkspace(page, "/pets");
   await expect(page.getByRole("button", { name: "Add record" })).toBeVisible();
   await page
     .getByLabel("Demo scenario")
@@ -226,7 +224,7 @@ test("retains patient reads and removes writes when a subscription expires", asy
 test("maps a rejected record to the form and exposes recoverable read errors", async ({
   page,
 }) => {
-  await openDemoWorkspace(page, "/patients");
+  await openDemoWorkspace(page, "/pets");
   const scenario = page.getByLabel("Demo scenario");
   await scenario.selectOption({ label: "Validation error" });
   await page.getByRole("button", { name: "Add record" }).click();
@@ -234,7 +232,7 @@ test("maps a rejected record to the form and exposes recoverable read errors", a
   const pet = form.getByLabel("Pet", { exact: true });
   await pet.fill("Maple");
   await form.getByLabel("Species / breed").fill("Dog / Indie");
-  await form.getByLabel("Caregiver").fill("Fictional caregiver");
+  await form.getByLabel("Pet parent").fill("Fictional pet parent");
   await form.getByRole("button", { name: "Save record" }).click();
   await expect(pet).toBeFocused();
   await expect(pet).toHaveAccessibleDescription(
@@ -315,14 +313,12 @@ test("mobile controls restore focus and tablet content stays within the viewport
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openDemoWorkspace(page, "/patients");
+  await openDemoWorkspace(page, "/pets");
   const menu = page.getByRole("button", { name: "Open navigation" });
   await menu.focus();
   await page.keyboard.press("Enter");
   const navigation = page.getByRole("dialog", { name: "Navigation" });
-  await expect(
-    navigation.getByRole("link", { name: "Patients" }),
-  ).toBeVisible();
+  await expect(navigation.getByRole("link", { name: "Pets" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(navigation).toBeHidden();
   await expect(menu).toBeFocused();

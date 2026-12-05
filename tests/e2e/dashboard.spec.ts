@@ -14,15 +14,15 @@ type DemoAppointment = {
 test.use({ timezoneId: "America/Los_Angeles" });
 
 function appointment(
-  patient: string,
+  pet: string,
   fields: Record<string, string>,
 ): DemoAppointment {
   return {
-    id: `dashboard-test-${patient.toLowerCase()}`,
+    id: `dashboard-test-${pet.toLowerCase()}`,
     revision: 1,
     values: {
-      patient,
-      caregiver: "Fictional caregiver",
+      pet,
+      caregiver: "Fictional pet parent",
       doctor: "Dr. Mehta",
       service: "Demo wellness visit",
       time: "11:05",
@@ -39,7 +39,7 @@ async function seedDashboard(
   // Set the clinic clock to 01:30 on 17 December, before midnight on the browser's date.
   await page.clock.setFixedTime(new Date("2026-12-16T20:00:00Z"));
   await page.addInitScript((records) => {
-    const key = "vetalya-demo-v2";
+    const key = "vetalya-demo-v3";
     if (localStorage.getItem(key) === null) {
       localStorage.setItem(key, JSON.stringify(records));
     }
@@ -58,8 +58,8 @@ async function expectCount(page: Page, label: RegExp, count: number) {
   );
 }
 
-function appointmentInList(page: Page, patient: string) {
-  return page.getByRole("row").filter({ hasText: patient });
+function appointmentInList(page: Page, pet: string) {
+  return page.getByRole("row").filter({ hasText: pet });
 }
 
 async function openOverview(page: Page) {
@@ -79,7 +79,7 @@ async function captureDashboard(page: Page, screen: string) {
   }
 }
 
-test("books and checks in a patient from today's schedule, updating the directory and calendar", async ({
+test("books and checks in a Pet from today's schedule, updating the directory and calendar", async ({
   page,
 }) => {
   await seedDashboard(page, { [mainScope]: [] });
@@ -97,10 +97,10 @@ test("books and checks in a patient from today's schedule, updating the director
     clinicToday,
   );
   await form.getByLabel("Time", { exact: true }).fill("11:15");
-  await form.getByLabel("Patient", { exact: true }).fill("Quill");
+  await form.getByLabel("Pet", { exact: true }).fill("Quill");
   await form
-    .getByLabel("Caregiver", { exact: true })
-    .fill("Fictional caregiver");
+    .getByLabel("Pet parent", { exact: true })
+    .fill("Fictional pet parent");
   await form.getByLabel("Doctor", { exact: true }).fill("Dr. Saha");
   await form.getByLabel("Service", { exact: true }).fill("Demo wellness visit");
   await form.getByRole("button", { name: "Save record", exact: true }).click();
@@ -307,7 +307,7 @@ test("keeps the phone schedule readable and preserves read-only access", async (
     exact: true,
   });
   const register = page.getByRole("button", {
-    name: "Register patient",
+    name: "Register Pet",
     exact: true,
   });
   const open = todaysSchedule.getByRole("button", {
@@ -323,9 +323,9 @@ test("keeps the phone schedule readable and preserves read-only access", async (
   await expect(open).toBeVisible();
   await expect(checkIn).toBeVisible();
   await register.click();
-  const patientForm = page.getByRole("dialog", { name: "Add · Patients" });
-  await expect(patientForm.getByLabel("Pet", { exact: true })).toBeVisible();
-  await patientForm.getByRole("button", { name: "Close", exact: true }).click();
+  const petForm = page.getByRole("dialog", { name: "Add · Pets" });
+  await expect(petForm.getByLabel("Pet", { exact: true })).toBeVisible();
+  await petForm.getByRole("button", { name: "Close", exact: true }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );

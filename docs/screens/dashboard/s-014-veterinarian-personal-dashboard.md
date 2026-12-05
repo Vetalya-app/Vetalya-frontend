@@ -48,7 +48,7 @@ The table describes the target workflow. A current source is identified where ap
 | `dashboard.appointments`  | Appointments  | Dashboard · appointments  | `number`        | Required | Read-only   | Existing value | 4       | Nonnegative count of scoped records                          | Proposed entity | `dashboard.appointments`  | Aggregate      | When the authorized state renders |
 | `dashboard.consultations` | Consultations | Dashboard · consultations | `number`        | Required | Read-only   | Existing value | 2       | Nonnegative count of scoped records                          | Proposed entity | `dashboard.consultations` | Aggregate      | When the authorized state renders |
 | `appointment.time`        | Time          | Appointment · time        | `string`        | Required | Read-only   | Existing value | 09:00   | Require a valid local time and match approved booking rules  | Proposed entity | `appointment.time`        | Appointment    | When the authorized state renders |
-| `patient.name`            | Pet           | Patient · pet             | `string`        | Required | Read-only   | Existing value | Bruno   | Trim whitespace and require a name or select an existing pet | Proposed entity | `patient.name`            | Patient        | When the authorized state renders |
+| `pet.name`                | Pet           | Pet · pet                 | `string`        | Required | Read-only   | Existing value | Bruno   | Trim whitespace and require a name or select an existing pet | Proposed entity | `pet.name`                | Pet            | When the authorized state renders |
 
 ## User actions
 

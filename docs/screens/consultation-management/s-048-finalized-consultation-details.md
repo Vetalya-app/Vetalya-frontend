@@ -33,7 +33,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/consultations` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Patient profile](../patient-management/s-032-patient-profile.md), [Draft consultation review](../consultation-management/s-047-draft-consultation-review.md), [Clinical amendment workflow](../consultation-management/s-049-clinical-amendment-workflow.md).
+Related screens are [Pet profile](../pet-management/s-032-pet-profile.md), [Draft consultation review](../consultation-management/s-047-draft-consultation-review.md), [Clinical amendment workflow](../consultation-management/s-049-clinical-amendment-workflow.md).
 Related workflow is [Consultation Lifecycle](../../workflows/CONSULTATION_LIFECYCLE.md).
 
 ## UI structure

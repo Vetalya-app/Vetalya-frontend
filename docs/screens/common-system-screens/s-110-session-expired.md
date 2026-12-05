@@ -26,7 +26,7 @@ The inline state appears after an affected user requests a protected resource. I
 
 ## Entry and exit points
 
-After a record read returns 401, the affected route shows **Go to sign in**. That link opens `/login`. The Unauthorized demo scenario can trigger this behavior on `/patients` or `/appointments`. Signing in with the fictional account again clears the scenario and opens workspace selection.
+After a record read returns 401, the affected route shows **Go to sign in**. That link opens `/login`. The Unauthorized demo scenario can trigger this behavior on `/pets` or `/appointments`. Signing in with the fictional account again clears the scenario and opens workspace selection.
 
 Related screens are [Login](../authentication-and-onboarding/s-001-login.md), [Access denied](../common-system-screens/s-108-access-denied.md).
 

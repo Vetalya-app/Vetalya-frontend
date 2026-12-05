@@ -23,7 +23,7 @@ Help front-desk and clinical staff see what is scheduled today, review appointme
 
 ## Access control
 
-The overview requires `dashboard.read`. The schedule, summary, appointment details and directory links require `appointment.read`. **Book appointment**, **Check in**, and **Register patient** require `appointment.create`, `appointment.update`, and `patient.create` respectively. **Start consultation** and **Draft prescription** require `consultation.create` and `prescription.create`. Recent activity requires `notification.read`.
+The overview requires `dashboard.read`. The schedule, summary, appointment details and directory links require `appointment.read`. **Book appointment**, **Check in**, and **Register Pet** require `appointment.create`, `appointment.update`, and `patient.create` respectively. **Start consultation** and **Draft prescription** require `consultation.create` and `prescription.create`. Recent activity requires `notification.read`.
 
 Appointment data is scoped to the active organization and selected location. The current notification resource is organization-wide. Read access remains available to veterinary assistants and otherwise authorized users with an expired demo subscription. An expired subscription disables workspace writes.
 
@@ -33,7 +33,7 @@ Open **Overview** from the workspace navigation. The dated [Appointment list](..
 
 ## UI structure
 
-The **Clinic overview** heading shows the clinic date and selected organization and location. A compact summary offers links for today’s bookings, checked-in patients, waiting patients and upcoming appointments. **Today’s schedule** is the primary section and shows appointment time, patient, veterinarian and text status in time order. Veterinarian and status filters narrow the schedule. **Clear filters** restores all of today’s rows. **Clinical actions** groups permitted consultation and prescription create controls. **Unscheduled** opens older or invalid-date records separately. The smaller [Recent activity](s-016-daily-activity.md) section labels its source **Organization notifications**.
+The **Clinic overview** heading shows the clinic date and selected organization and location. A compact summary offers links for today’s bookings, checked-in pets, waiting pets and upcoming appointments. **Today’s schedule** is the primary section and shows appointment time, pet, veterinarian and text status in time order. Veterinarian and status filters narrow the schedule. **Clear filters** restores all of today’s rows. **Clinical actions** groups permitted consultation and prescription create controls. **Unscheduled** opens older or invalid-date records separately. The smaller [Recent activity](s-016-daily-activity.md) section labels its source **Organization notifications**.
 
 ## Field-level data dictionary
 
@@ -47,7 +47,7 @@ The **Clinic overview** heading shows the clinic date and selected organization 
 | `upcomingCount`     | Upcoming                  | `number`                | Today’s Confirmed appointments with a valid local time at or after the current clinic minute |
 | `values.date`       | Date                      | `string` or `undefined` | Appointment date in `YYYY-MM-DD`. Missing and invalid values appear under **Unscheduled**    |
 | `values.time`       | Time                      | `string`                | Clinic-local appointment time in `HH:mm`, displayed in Indian format                         |
-| `values.patient`    | Patient                   | `string`                | Patient label in appointment metadata                                                        |
+| `values.pet`        | Pet                       | `string`                | Pet label in appointment metadata                                                            |
 | `values.doctor`     | Veterinarian              | `string`                | Veterinarian label used for display and filtering                                            |
 | `values.status`     | Status                    | `string`                | Appointment lifecycle state displayed as text                                                |
 | Veterinarian filter | Veterinarian              | `string`                | Exact veterinarian label, initially all veterinarians                                        |
@@ -58,9 +58,9 @@ All displayed appointment fields are read-only on the schedule. Edits and new re
 ## User actions
 
 - **Book appointment** opens the shared Date and Time form with the current clinic date. Saving a booking for today clears any conflicting schedule filters so the new appointment is visible. Booking another date offers **View on calendar** for its Day view.
-- **Register patient** opens the existing patient form. Save reports the result, refreshes the patient directory, and offers **View patients**.
+- **Register Pet** opens the existing pet form. Save reports the result, refreshes the pet directory, and offers **View Pets**.
 - **Start consultation** and **Draft prescription** open the corresponding existing forms when the active role has create access.
-- **Open appointment details** shows the selected booking’s patient, date, time, veterinarian, caregiver, service and status. A member with update permission can open the shared editor.
+- **Open appointment details** shows the selected booking’s pet, date, time, veterinarian, Pet parent, service and status. A member with update permission can open the shared editor.
 - **Check in** changes an eligible Confirmed or Waiting appointment to Checked in. The mutation uses the saved record ID and revision. Success refreshes the schedule, summary, directory and calendar.
 - **Summary links** open the appointment directory with `date=YYYY-MM-DD`. Checked in and Waiting also pass the matching `status`. Upcoming adds `status=Confirmed` and a clinic-time `from=HH:mm` threshold.
 - **Unscheduled** opens the appointment directory with `date=unscheduled`.

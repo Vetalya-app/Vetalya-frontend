@@ -31,7 +31,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/prescriptions` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
 
-Related screens are [Document history](../patient-management/s-036-document-history.md), [Caregiver management](../patient-management/s-037-caregiver-management.md), [Issued prescription details](../prescription-management/s-055-issued-prescription-details.md), [Prescription document preview](../prescription-management/s-056-prescription-document-preview.md), [Clinic audit history](../clinic-administration/s-088-clinic-audit-history.md).
+Related screens are [Document history](../pet-management/s-036-document-history.md), [Caregiver management](../pet-management/s-037-caregiver-management.md), [Issued prescription details](../prescription-management/s-055-issued-prescription-details.md), [Prescription document preview](../prescription-management/s-056-prescription-document-preview.md), [Clinic audit history](../clinic-administration/s-088-clinic-audit-history.md).
 Related workflow is [Caregiver Document Release](../../workflows/CAREGIVER_DOCUMENT_RELEASE.md).
 
 ## UI structure

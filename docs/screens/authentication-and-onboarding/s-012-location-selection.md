@@ -88,7 +88,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Acceptance criteria
 
 - Given a user confirmed a location, when the same tab reloads, then the selected location is restored.
-- Given a multi-location membership, when the user switches locations, then location-scoped appointments refresh and the same organization’s patient directory remains available.
+- Given a multi-location membership, when the user switches locations, then location-scoped appointments refresh and the same organization’s pet directory remains available.
 - Given the user switches organizations, when location options render, then every location in the select belongs to the new membership.
 
 ## Visual reference

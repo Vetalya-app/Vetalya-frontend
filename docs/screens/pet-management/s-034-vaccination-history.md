@@ -6,9 +6,9 @@
 | --------------------- | ---------------------------------------------------------- |
 | Screen ID             | S-034                                                      |
 | Screen name           | Vaccination history                                        |
-| Module                | Patient management                                         |
-| Route or parent       | `/patients`                                                |
-| Presentation          | Patient profile tab                                        |
+| Module                | Pet management                                             |
+| Route or parent       | `/pets`                                                    |
+| Presentation          | Pet profile tab                                            |
 | Implementation file   | Proposed. The workflow has no current implementation file. |
 | Implementation status | Proposed                                                   |
 | Release phase         | Phase 3 target sequence                                    |
@@ -29,10 +29,10 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 ## Entry and exit points
 
-Enter from `/patients` when the parent route or workflow is available. Use parent navigation or the available recovery action.
+Enter from `/pets` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Patient profile](../patient-management/s-032-patient-profile.md), [Vaccination records](../vaccination-and-reminders/s-059-vaccination-records.md), [Upcoming vaccinations](../vaccination-and-reminders/s-061-upcoming-vaccinations.md).
-Related workflow is [Patient Registration](../../workflows/PATIENT_REGISTRATION.md).
+Related screens are [Pet profile](../pet-management/s-032-pet-profile.md), [Vaccination records](../vaccination-and-reminders/s-059-vaccination-records.md), [Upcoming vaccinations](../vaccination-and-reminders/s-061-upcoming-vaccinations.md).
+Related workflow is [Pet Registration](../../workflows/PET_REGISTRATION.md).
 
 ## UI structure
 
@@ -65,7 +65,7 @@ Initial, loading, empty, populated, validation error where editable, service err
 
 ## Business rules
 
-Vaccination history reflects the actual administered events linked to the patient.
+Vaccination history reflects the actual administered events linked to the pet.
 
 Frontend checks guide the demo. Authoritative validation, access control and audit attribution belong to the future backend.
 
@@ -80,14 +80,14 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Test cases
 
 - **Positive.** Exercise “Open vaccination record” from an eligible state with fictional data and verify the resulting visible state.
-- **Negative.** Select an ineligible input or state and test the rule “Vaccination history reflects the actual administered events linked to the patient”.
+- **Negative.** Select an ineligible input or state and test the rule “Vaccination history reflects the actual administered events linked to the pet”.
 - **Boundary.** Exercise the first or empty state and a narrow viewport using only keyboard controls.
 - **Permission.** Repeat as an ineligible role or in a different organization and verify access varies with the documented scope.
 
 ## Acceptance criteria
 
 - Given an eligible user and the required data, when they choose “Open vaccination record”, then the resulting state or documented recovery path is available.
-- Given an ineligible request, when the user invokes the action, then the app preserves the rule “Vaccination history reflects the actual administered events linked to the patient”.
+- Given an ineligible request, when the user invokes the action, then the app preserves the rule “Vaccination history reflects the actual administered events linked to the pet”.
 
 ## Visual reference
 

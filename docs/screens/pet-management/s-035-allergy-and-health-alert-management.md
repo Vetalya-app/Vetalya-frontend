@@ -6,9 +6,9 @@
 | --------------------- | ---------------------------------------------------------- |
 | Screen ID             | S-035                                                      |
 | Screen name           | Allergy and health-alert management                        |
-| Module                | Patient management                                         |
-| Route or parent       | `/patients`                                                |
-| Presentation          | Patient profile tab and dialog                             |
+| Module                | Pet management                                             |
+| Route or parent       | `/pets`                                                    |
+| Presentation          | Pet profile tab and dialog                                 |
 | Implementation file   | Proposed. The workflow has no current implementation file. |
 | Implementation status | Proposed                                                   |
 | Release phase         | Phase 3 target sequence                                    |
@@ -29,10 +29,10 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 ## Entry and exit points
 
-Enter from `/patients` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
+Enter from `/pets` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
 
-Related screens are [Patient profile](../patient-management/s-032-patient-profile.md), [Medical history](../patient-management/s-033-medical-history.md).
-Related workflow is [Patient Registration](../../workflows/PATIENT_REGISTRATION.md).
+Related screens are [Pet profile](../pet-management/s-032-pet-profile.md), [Medical history](../pet-management/s-033-medical-history.md).
+Related workflow is [Pet Registration](../../workflows/PET_REGISTRATION.md).
 
 ## UI structure
 
@@ -42,12 +42,12 @@ The heading identifies the current action. The fields appear in the order below 
 
 The table describes the target workflow. A current source is identified where applicable.
 
-| Field                   | Label        | Description            | TypeScript type | Required | Editability | Default        | Example                       | Validation                           | Source          | Proposed API property   | Classification | Visibility                        |
-| ----------------------- | ------------ | ---------------------- | --------------- | -------- | ----------- | -------------- | ----------------------------- | ------------------------------------ | --------------- | ----------------------- | -------------- | --------------------------------- |
-| `patient.alert`         | Health alert | Patient · health alert | `string`        | Required | Editable    | Blank          | Clinician-entered observation | Require clinically attributable text | Proposed entity | `patient.alert`         | Clinical       | When the authorized state renders |
-| `patient.alertSeverity` | Severity     | Patient · severity     | `string`        | Optional | Editable    | Blank          | High                          | Use approved alert taxonomy          | Proposed entity | `patient.alertSeverity` | Clinical       | When available or applicable      |
-| `patient.alertStatus`   | Alert status | Patient · alert status | `string`        | Required | Editable    | Blank          | Active                        | Use active or retired event state    | Proposed entity | `patient.alertStatus`   | Clinical       | When the authorized state renders |
-| `audit.occurredAt`      | Event time   | Audit · event time     | `string`        | Required | Read-only   | Existing value | 2026-12-07T03:45:00Z          | Use ISO 8601 instant for the event   | Proposed entity | `audit.occurredAt`      | Audit          | When the authorized state renders |
+| Field               | Label        | Description        | TypeScript type | Required | Editability | Default        | Example                       | Validation                           | Source          | Proposed API property | Classification | Visibility                        |
+| ------------------- | ------------ | ------------------ | --------------- | -------- | ----------- | -------------- | ----------------------------- | ------------------------------------ | --------------- | --------------------- | -------------- | --------------------------------- |
+| `pet.alert`         | Health alert | Pet · health alert | `string`        | Required | Editable    | Blank          | Clinician-entered observation | Require clinically attributable text | Proposed entity | `pet.alert`           | Clinical       | When the authorized state renders |
+| `pet.alertSeverity` | Severity     | Pet · severity     | `string`        | Optional | Editable    | Blank          | High                          | Use approved alert taxonomy          | Proposed entity | `pet.alertSeverity`   | Clinical       | When available or applicable      |
+| `pet.alertStatus`   | Alert status | Pet · alert status | `string`        | Required | Editable    | Blank          | Active                        | Use active or retired event state    | Proposed entity | `pet.alertStatus`     | Clinical       | When the authorized state renders |
+| `audit.occurredAt`  | Event time   | Audit · event time | `string`        | Required | Read-only   | Existing value | 2026-12-07T03:45:00Z          | Use ISO 8601 instant for the event   | Proposed entity | `audit.occurredAt`    | Audit          | When the authorized state renders |
 
 ## User actions
 

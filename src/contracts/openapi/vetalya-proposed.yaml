@@ -5,6 +5,11 @@ info:
   description: >-
     This is a frontend proposal. The endpoints require backend approval and implementation. Record fields are
     demo metadata. Dedicated clinical, payment and caregiver-release contracts remain future work.
+    The HTTP preview uses patients as the wire resource for the frontend Pets directory.
+    The adapter translates the appointment, consultation, prescription and billing pet name and sort field
+    from pet to patient on writes and queries, and maps legacy patient values to pet on reads.
+    The Pets directory already uses pet as its pet name field. The legacy caregiver property is the
+    display text labeled Pet parent in the Pets directory and appointments.
 servers:
   - url: http://localhost:8080/api/v1
     description: Proposed local Spring Boot base URL
@@ -277,6 +282,7 @@ paths:
       - name: resource
         in: path
         required: true
+        description: The legacy patients resource backs the frontend Pets directory.
         schema:
           type: string
           enum:
@@ -359,6 +365,7 @@ paths:
         - name: resource
           in: path
           required: true
+          description: The legacy patients resource backs the frontend Pets directory.
           schema:
             type: string
             enum:
@@ -414,6 +421,7 @@ paths:
       - name: resource
         in: path
         required: true
+        description: The legacy patients resource backs the frontend Pets directory.
         schema:
           type: string
           enum:

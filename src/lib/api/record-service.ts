@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { dataMode } from "@/config/data-mode";
 import {
+  fromLegacyPetFields,
+  fromLegacyPetRecord,
+  legacyResourceId,
+  toLegacyPetField,
+  toLegacyPetFields,
+} from "@/contracts/legacy-pet-records";
+import {
   recordPageSchema,
   recordSchema,
   type ListOptions,
@@ -13,6 +20,7 @@ import { resources } from "@/features/records/resource-config";
 import { sessionSchema, type RequestScope } from "@/lib/auth/session";
 import { createMockRepository } from "@/mocks/repository";
 import type { Scenario } from "@/mocks/scenarios";
+import { ApiError } from "./api-error";
 import { createHttpClient } from "./http-client";
 
 export interface RecordService {
@@ -37,7 +45,9 @@ export const fetchSession = (signal?: AbortSignal) =>
 export const demoRepository = createMockRepository();
 
 function resourcePath(resource: ResourceId, scope: RequestScope) {
-  const segment = encodeURIComponent(resource.replace(/^admin\//, ""));
+  const segment = encodeURIComponent(
+    legacyResourceId(resource).replace(/^admin\//, ""),
+  );
   if (scope.kind === "platform") return `/platform/records/${segment}`;
   const org = `/organizations/${encodeURIComponent(scope.organizationId)}`;
   const prefix =
@@ -48,33 +58,60 @@ function resourcePath(resource: ResourceId, scope: RequestScope) {
 }
 
 const httpRecords: RecordService = {
-  list(resource, scope, options, _scenario, signal) {
+  async list(resource, scope, options, _scenario, signal) {
     const params = new URLSearchParams();
     if (options.page) params.set("page", String(options.page));
     if (options.pageSize) params.set("pageSize", String(options.pageSize));
     if (options.search) params.set("search", options.search);
     if (options.status) params.set("status", options.status);
     if (options.sort) {
-      params.set("sortField", options.sort.field);
+      params.set("sortField", toLegacyPetField(resource, options.sort.field));
       params.set("sortDirection", options.sort.direction);
     }
-    return request(
+    const page = await request(
       `${resourcePath(resource, scope)}?${params}`,
       recordPageSchema,
       { signal },
     );
+    return {
+      ...page,
+      items: page.items.map((record) => fromLegacyPetRecord(resource, record)),
+    };
   },
-  write(resource, scope, write) {
+  async write(resource, scope, write) {
     const path = resourcePath(resource, scope);
-    return write.kind === "create"
-      ? request(path, recordSchema, {
-          method: "POST",
-          body: { values: write.values },
-        })
-      : request(`${path}/${encodeURIComponent(write.id)}`, recordSchema, {
-          method: "PATCH",
-          body: { values: write.values, revision: write.revision },
-        });
+    const values = toLegacyPetFields(resource, write.values);
+    try {
+      const result =
+        write.kind === "create"
+          ? await request(path, recordSchema, {
+              method: "POST",
+              body: { values },
+            })
+          : await request(
+              `${path}/${encodeURIComponent(write.id)}`,
+              recordSchema,
+              {
+                method: "PATCH",
+                body: { values, revision: write.revision },
+              },
+            );
+      return fromLegacyPetRecord(resource, result);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        const fieldErrors = fromLegacyPetFields(resource, error.fieldErrors);
+        if (fieldErrors !== error.fieldErrors) {
+          throw new ApiError(
+            error.message,
+            error.status,
+            error.code,
+            error.correlationId,
+            fieldErrors,
+          );
+        }
+      }
+      throw error;
+    }
   },
 };
 

@@ -28,7 +28,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 ## Entry and exit points
 
-A failed read can show this state on `/appointments`, `/patients` and other scoped record pages. Use **Try again** to refetch the same query, or use the workspace navigation to leave the page.
+A failed read can show this state on `/appointments`, `/pets` and other scoped record pages. Use **Try again** to refetch the same query, or use the workspace navigation to leave the page.
 
 Related screens are [Clinic overview](../dashboard/s-013-clinic-overview.md), [Unexpected error](../common-system-screens/s-113-unexpected-error.md).
 

@@ -32,26 +32,26 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Open a calendar card, an **Unscheduled appointments** record, or the appointment list’s open control. Dismiss the drawer or form to return to the initiating context.
 
-Related screens are [Appointment list](../appointment-management/s-018-appointment-list.md), [Reschedule appointment](../appointment-management/s-024-reschedule-appointment.md), [Cancel appointment](../appointment-management/s-025-cancel-appointment.md), [Patient check-in](../appointment-management/s-027-patient-check-in.md).
+Related screens are [Appointment list](../appointment-management/s-018-appointment-list.md), [Reschedule appointment](../appointment-management/s-024-reschedule-appointment.md), [Cancel appointment](../appointment-management/s-025-cancel-appointment.md), [Pet check-in](../appointment-management/s-027-pet-check-in.md).
 Related workflow is [Appointment Lifecycle](../../workflows/APPOINTMENT_LIFECYCLE.md).
 
 ## UI structure
 
-The calendar detail drawer summarizes the daily schedule, patient, veterinarian, service, caregiver and status. An authorized member can open **Edit appointment** for a dated record or **Assign date** for an unscheduled record. The shared form presents validation and the chosen date and time before a write.
+The calendar detail drawer summarizes the daily schedule, pet, veterinarian, service, Pet parent and status. An authorized member can open **Edit appointment** for a dated record or **Assign date** for an unscheduled record. The shared form presents validation and the chosen date and time before a write.
 
 ## Field-level data dictionary
 
 Current metadata uses string values in the record service. Fields marked proposed describe the expected target model. Defaults apply to new records and existing records prefill saved values.
 
-| Field                 | Label            | Description                      | TypeScript type | Required                    | Editability                 | Default              | Example      | Validation                                                        | Source                  | Proposed API property | Classification | Visibility                        |
-| --------------------- | ---------------- | -------------------------------- | --------------- | --------------------------- | --------------------------- | -------------------- | ------------ | ----------------------------------------------------------------- | ----------------------- | --------------------- | -------------- | --------------------------------- |
-| `appointment.date`    | Appointment date | Clinic-local date or Unscheduled | `string`        | Optional on earlier records | Editable with update access | Saved value or blank | 2026-12-04   | Validate `YYYY-MM-DD` when a date is assigned                     | `appointments` metadata | `values.date`         | Appointment    | In drawer and permitted edits     |
-| `appointment.time`    | Time             | Clinic-local clock time          | `string`        | Required                    | Editable with update access | Saved time           | 09:00        | Validate `HH:mm`                                                  | `appointments` metadata | `values.time`         | Appointment    | In drawer and permitted edits     |
-| `patient.name`        | Pet              | Patient · pet                    | `string`        | Required                    | Editable                    | Blank                | Bruno        | Trim whitespace and require a name or select an existing pet      | `appointments` metadata | `values.patient`      | Patient        | When the authorized state renders |
-| `caregiver.name`      | Caregiver        | Caregiver · caregiver            | `string`        | Required                    | Editable                    | Blank                | Aarav Sharma | Trim and require a name or select an existing caregiver           | `appointments` metadata | `values.caregiver`    | Personal       | When the authorized state renders |
-| `vet.name`            | Veterinarian     | Veterinarian · veterinarian      | `string`        | Required                    | Editable                    | Blank                | Dr. Mehta    | Select a veterinarian in scope for linked records                 | `appointments` metadata | `values.doctor`       | Staff          | When the authorized state renders |
-| `appointment.service` | Service          | Appointment · service            | `string`        | Required                    | Editable                    | Blank                | Consultation | Choose a service offered by the active clinic where supported     | `appointments` metadata | `values.service`      | Appointment    | When the authorized state renders |
-| `appointment.status`  | Status           | Appointment · status             | `string`        | Required                    | Read-only                   | Existing value       | Confirmed    | Use a supported status transition for persisted lifecycle changes | `appointments` metadata | `values.status`       | Appointment    | When the authorized state renders |
+| Field                 | Label            | Description                      | TypeScript type | Required                    | Editability                 | Default              | Example      | Validation                                                        | Source                  | Frontend field     | Classification | Visibility                        |
+| --------------------- | ---------------- | -------------------------------- | --------------- | --------------------------- | --------------------------- | -------------------- | ------------ | ----------------------------------------------------------------- | ----------------------- | ------------------ | -------------- | --------------------------------- |
+| `appointment.date`    | Appointment date | Clinic-local date or Unscheduled | `string`        | Optional on earlier records | Editable with update access | Saved value or blank | 2026-12-04   | Validate `YYYY-MM-DD` when a date is assigned                     | `appointments` metadata | `values.date`      | Appointment    | In drawer and permitted edits     |
+| `appointment.time`    | Time             | Clinic-local clock time          | `string`        | Required                    | Editable with update access | Saved time           | 09:00        | Validate `HH:mm`                                                  | `appointments` metadata | `values.time`      | Appointment    | In drawer and permitted edits     |
+| `pet.name`            | Pet              | Pet · pet                        | `string`        | Required                    | Editable                    | Blank                | Bruno        | Trim whitespace and require a name or select an existing pet      | `appointments` metadata | `values.pet`       | Pet            | When the authorized state renders |
+| `petParent.name`      | Pet parent       | Pet parent name                  | `string`        | Required                    | Editable                    | Blank                | Aarav Sharma | Trim and require a contact name                                   | `appointments` metadata | `values.caregiver` | Personal       | When the authorized state renders |
+| `vet.name`            | Veterinarian     | Veterinarian · veterinarian      | `string`        | Required                    | Editable                    | Blank                | Dr. Mehta    | Select a veterinarian in scope for linked records                 | `appointments` metadata | `values.doctor`    | Staff          | When the authorized state renders |
+| `appointment.service` | Service          | Appointment · service            | `string`        | Required                    | Editable                    | Blank                | Consultation | Choose a service offered by the active clinic where supported     | `appointments` metadata | `values.service`   | Appointment    | When the authorized state renders |
+| `appointment.status`  | Status           | Appointment · status             | `string`        | Required                    | Read-only                   | Existing value       | Confirmed    | Use a supported status transition for persisted lifecycle changes | `appointments` metadata | `values.status`    | Appointment    | When the authorized state renders |
 
 ## User actions
 
@@ -94,9 +94,9 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 
 ## Acceptance criteria
 
-- Given a dated calendar card, opening it shows its matching patient, date, time and status. Given an editable unscheduled card, saving an assigned date moves the appointment to that day.
+- Given a dated calendar card, opening it shows its matching pet, date, time and status. Given an editable unscheduled card, saving an assigned date moves the appointment to that day.
 - Given an ineligible request, when the user invokes the action, then the app preserves the rule “Details and mutation actions use the same scoped identity and current state”.
 
 ## Visual reference
 
-![Calendar appointment detail drawer showing the selected patient, date, time, and status](../visuals/s-023.png)
+![Calendar appointment detail drawer showing the selected pet, date, time, and status](../visuals/s-023.png)

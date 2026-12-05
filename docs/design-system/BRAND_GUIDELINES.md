@@ -1,6 +1,6 @@
 # Brand guidelines
 
-Use **Vetalya** for the product name and **Every Pet. Health. Always.** for the tagline. The app supports veterinary care and clinic operations in India. Its visual hierarchy emphasizes clinic and patient context, the current activity and the next available action.
+Use **Vetalya** for the product name and **Every Pet. Health. Always.** for the tagline. The app supports veterinary care and clinic operations in India. Its visual hierarchy emphasizes clinic and pet context, the current activity and the next available action.
 
 ## Supplied identity
 
@@ -19,7 +19,8 @@ Use the [semantic tokens](DESIGN_TOKENS.md) for controls, text and status so con
 
 ## Voice and formatting
 
-- Use concrete task labels such as “Register patient,” “Check in” and “Save record.”
+- Use **Pet** and **Pets** in record and navigation labels. Use **Pet parent** for the parent contact label. Reserve **authorized caregiver** for workflows that explicitly track that role or a grant to receive clinical records.
+- Use concrete task labels such as “Register Pet,” “Check in” and “Save record.”
 - Identify what succeeded or needs correction in feedback.
 - Keep sample plans, credentials, records and clinical actions clearly identified as fictional when shown in the demo.
 - Use Indian English where locale affects formatting. Display INR and Asia/Kolkata date-times consistently where the domain stores a monetary amount or timestamp.

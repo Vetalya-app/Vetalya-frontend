@@ -13,12 +13,12 @@
 | Implementation status | Implemented demo subset                   |
 | Release phase         | Phase 3 target sequence                   |
 
-**Baseline.** Generic patient, doctor, reason and status fields.
+**Baseline.** Generic pet, doctor, reason and status fields.
 **Current demo.** Create or edit encounter metadata in a record dialog.
 
 ## Business purpose
 
-Capture an encounter draft associated with the patient and clinician.
+Capture an encounter draft associated with the pet and clinician.
 
 ## Access control
 
@@ -43,12 +43,12 @@ The heading identifies the current action. The fields appear in the order below 
 
 Current metadata uses string values in the record service. Fields marked proposed describe the expected target model. Defaults apply to new records and existing records prefill saved values.
 
-| Field             | Label        | Description                 | TypeScript type | Required | Editability | Default | Example   | Validation                                                   | Source                   | Proposed API property | Classification | Visibility                        |
-| ----------------- | ------------ | --------------------------- | --------------- | -------- | ----------- | ------- | --------- | ------------------------------------------------------------ | ------------------------ | --------------------- | -------------- | --------------------------------- |
-| `patient.name`    | Pet          | Patient · pet               | `string`        | Required | Editable    | Blank   | Bruno     | Trim whitespace and require a name or select an existing pet | `consultations` metadata | `values.patient`      | Patient        | When the authorized state renders |
-| `vet.name`        | Veterinarian | Veterinarian · veterinarian | `string`        | Required | Editable    | Blank   | Dr. Mehta | Select a veterinarian in scope for linked records            | `consultations` metadata | `values.doctor`       | Staff          | When the authorized state renders |
-| `clinical.reason` | Reason       | Clinical encounter · reason | `string`        | Required | Editable    | Blank   | Follow-up | Trim and require the encounter reason                        | `consultations` metadata | `values.reason`       | Clinical       | When the authorized state renders |
-| `clinical.status` | Status       | Clinical encounter · status | `string`        | Required | Read-only   | Draft   | Draft     | Allow only valid states and transitions                      | `consultations` metadata | `values.status`       | Clinical       | When the authorized state renders |
+| Field             | Label        | Description                 | TypeScript type | Required | Editability | Default | Example   | Validation                                                   | Source                   | Frontend field  | Classification | Visibility                        |
+| ----------------- | ------------ | --------------------------- | --------------- | -------- | ----------- | ------- | --------- | ------------------------------------------------------------ | ------------------------ | --------------- | -------------- | --------------------------------- |
+| `pet.name`        | Pet          | Pet · pet                   | `string`        | Required | Editable    | Blank   | Bruno     | Trim whitespace and require a name or select an existing pet | `consultations` metadata | `values.pet`    | Pet            | When the authorized state renders |
+| `vet.name`        | Veterinarian | Veterinarian · veterinarian | `string`        | Required | Editable    | Blank   | Dr. Mehta | Select a veterinarian in scope for linked records            | `consultations` metadata | `values.doctor` | Staff          | When the authorized state renders |
+| `clinical.reason` | Reason       | Clinical encounter · reason | `string`        | Required | Editable    | Blank   | Follow-up | Trim and require the encounter reason                        | `consultations` metadata | `values.reason` | Clinical       | When the authorized state renders |
+| `clinical.status` | Status       | Clinical encounter · status | `string`        | Required | Read-only   | Draft   | Draft     | Allow only valid states and transitions                      | `consultations` metadata | `values.status` | Clinical       | When the authorized state renders |
 
 ## User actions
 

@@ -14,15 +14,15 @@ type AppointmentFixture = {
 test.use({ timezoneId: "America/Los_Angeles" });
 
 function fixture(
-  patient: string,
+  pet: string,
   fields: Record<string, string>,
 ): AppointmentFixture {
   return {
-    id: `calendar-test-${patient.toLowerCase().replaceAll(" ", "-")}`,
+    id: `calendar-test-${pet.toLowerCase().replaceAll(" ", "-")}`,
     revision: 1,
     values: {
-      patient,
-      caregiver: "Fictional caregiver",
+      pet,
+      caregiver: "Fictional pet parent",
       doctor: "Dr. Mehta",
       service: "Demo wellness visit",
       time: "11:05",
@@ -39,7 +39,7 @@ async function seedCalendar(
   // The clinic is already on 17 December while this browser is on 16 December.
   await page.clock.setFixedTime(new Date("2026-12-16T19:00:00Z"));
   await page.addInitScript((snapshot) => {
-    const key = "vetalya-demo-v2";
+    const key = "vetalya-demo-v3";
     if (localStorage.getItem(key) === null) {
       localStorage.setItem(key, JSON.stringify(snapshot));
     }
@@ -87,10 +87,10 @@ test("prefills a calendar slot, saves a custom date and time, and reopens the bo
   await expect(summary).toContainText("10:45");
   await expect(summary).toContainText("Asia/Kolkata");
 
-  await form.getByLabel("Patient", { exact: true }).fill("Quill");
+  await form.getByLabel("Pet", { exact: true }).fill("Quill");
   await form
-    .getByLabel("Caregiver", { exact: true })
-    .fill("Fictional caregiver");
+    .getByLabel("Pet parent", { exact: true })
+    .fill("Fictional pet parent");
   await form.getByLabel("Doctor", { exact: true }).fill("Dr. Saha");
   await form.getByLabel("Service", { exact: true }).fill("Demo wellness visit");
   await form.getByRole("button", { name: "Save record" }).click();
@@ -129,7 +129,7 @@ test("navigates day, week and month views across dates in the clinic timezone", 
         time: "09:30",
         status: "Checked in",
       }),
-      fixture("Today patient", { date: clinicToday }),
+      fixture("Today Pet", { date: clinicToday }),
       fixture("Bruno", { date: clinicToday, time: "13:15", status: "Waiting" }),
       fixture("Coco", { date: "2026-12-18", time: "10:00" }),
     ],
@@ -144,9 +144,7 @@ test("navigates day, week and month views across dates in the clinic timezone", 
   await expect(
     page.getByRole("button", { name: "Show 17 December 2026 in Day view" }),
   ).toHaveAttribute("aria-current", "date");
-  await expect(
-    page.getByRole("button", { name: /Today patient/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Today Pet/ })).toBeVisible();
   await captureCalendar(page, "s-020");
 
   await view("Day").click();

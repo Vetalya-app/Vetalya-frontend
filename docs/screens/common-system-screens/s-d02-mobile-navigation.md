@@ -32,7 +32,7 @@ The dialog has a Navigation heading, Close control, Vetalya brand, workspace swi
 
 | Field            | Label            | Description                        | TypeScript type | Required | Editability | Default          | Example      | Validation                          | Source             | Proposed API property | Classification | Visibility      |
 | ---------------- | ---------------- | ---------------------------------- | --------------- | -------- | ----------- | ---------------- | ------------ | ----------------------------------- | ------------------ | --------------------- | -------------- | --------------- |
-| `mobileRoute`    | Navigation       | Route at which the dialog opened   | `string`        | Optional | User action | Unset            | /patients    | Match the active pathname           | Component state    | None                  | UI state       | Small viewport  |
+| `mobileRoute`    | Navigation       | Route at which the dialog opened   | `string`        | Optional | User action | Unset            | /pets        | Match the active pathname           | Component state    | None                  | UI state       | Small viewport  |
 | `organizationId` | Organization     | Active workspace membership        | `string`        | Required | Editable    | First membership | green-paws   | Select from session memberships     | Session membership | organizationId        | Internal       | Workspace scope |
 | `locationId`     | Location         | Active clinic within the workspace | `string`        | Required | Editable    | First location   | pune-main    | Belong to active organization       | Session membership | locationId            | Internal       | Workspace scope |
 | `permission`     | Navigation links | Permission required by each link   | `Permission`    | Required | Read-only   | Per route        | patient.read | Check against current frontend role | Navigation config  | None                  | Authorization  | Granted routes  |
@@ -67,7 +67,7 @@ The modal has an accessible name, marks the current route link, supports keyboar
 ## Test cases
 
 - Open and dismiss the dialog with keyboard controls.
-- Activate Patients and check that the dialog closes and the Patients route loads.
+- Activate Pets and check that the dialog closes and the Pets route loads.
 - Use a restricted role and verify its links match desktop availability.
 - Switch location from the mobile dialog and check that location-scoped rows update.
 

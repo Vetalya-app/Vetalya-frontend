@@ -266,7 +266,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.patient {
+.pet {
   display: flex;
   justify-content: start;
   min-width: 0;
@@ -278,12 +278,12 @@
   font-weight: 700;
 }
 
-.patient span,
+.pet span,
 .doctor {
   overflow-wrap: anywhere;
 }
 
-.patient svg {
+.pet svg {
   flex-shrink: 0;
 }
 
@@ -458,7 +458,7 @@
   .appointment + .appointment {
     grid-template-areas:
       "time status"
-      "patient patient"
+      "pet pet"
       "doctor action";
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.24rem 0.45rem;
@@ -475,8 +475,8 @@
     grid-area: status;
   }
 
-  .patient {
-    grid-area: patient;
+  .pet {
+    grid-area: pet;
     min-height: 34px;
   }
 

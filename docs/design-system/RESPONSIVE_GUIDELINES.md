@@ -15,4 +15,4 @@ Test at 320 CSS pixels and common phone, tablet and desktop sizes. Check 200% zo
 
 ## Verified in the production preview
 
-The patient directory maintained page-width reflow at 1360, 900, 390 and 320 CSS pixels in Chromium 128. The sidebar was visible at 1360 and 900 pixels. At 390 and 320 pixels, keyboard activation opened the navigation modal, the organization selector was available, and Escape closed the modal and restored focus. The skip link moved focus to the main landmark at all four widths.
+The pet directory maintained page-width reflow at 1360, 900, 390 and 320 CSS pixels in Chromium 128. The sidebar was visible at 1360 and 900 pixels. At 390 and 320 pixels, keyboard activation opened the navigation modal, the organization selector was available, and Escape closed the modal and restored focus. The skip link moved focus to the main landmark at all four widths.

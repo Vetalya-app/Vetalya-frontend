@@ -13,7 +13,7 @@
 | Implementation status | Implemented demo subset                   |
 | Release phase         | Phase 4 target sequence                   |
 
-**Baseline.** Generic invoice number, patient, amount and status fields.
+**Baseline.** Generic invoice number, pet, amount and status fields.
 **Current demo.** Create invoice metadata in a record dialog.
 Line items and GST calculations are proposed.
 
@@ -44,14 +44,14 @@ The heading identifies the current action. The fields appear in the order below 
 
 Current metadata uses string values in the record service. Fields marked proposed describe the expected target model. Defaults apply to new records and existing records prefill saved values.
 
-| Field               | Label      | Description          | TypeScript type                | Required | Editability | Default        | Example                | Validation                                                   | Source             | Proposed API property | Classification | Visibility                        |
-| ------------------- | ---------- | -------------------- | ------------------------------ | -------- | ----------- | -------------- | ---------------------- | ------------------------------------------------------------ | ------------------ | --------------------- | -------------- | --------------------------------- |
-| `invoice.id`        | Invoice    | Invoice · invoice    | `string`                       | Required | Read-only   | Existing value | INV-101                | Use an agreed invoice identifier                             | `billing` metadata | `values.invoice`      | Financial      | When the authorized state renders |
-| `patient.name`      | Pet        | Patient · pet        | `string`                       | Required | Editable    | Blank          | Bruno                  | Trim whitespace and require a name or select an existing pet | `billing` metadata | `values.patient`      | Patient        | When the authorized state renders |
-| `invoice.amount`    | Amount (₹) | Invoice · amount (₹) | `string` demo, `number` target | Required | Editable    | Blank          | 500                    | Use a valid nonnegative INR amount and agreed precision      | `billing` metadata | `values.amount`       | Financial      | When the authorized state renders |
-| `invoice.status`    | Status     | Invoice · status     | `string`                       | Required | Editable    | Blank          | Pending                | Use a supported state and eventually derive payment status   | `billing` metadata | `values.status`       | Financial      | When the authorized state renders |
-| `invoice.gstin`     | GSTIN      | Invoice · gstin      | `string`                       | Optional | Editable    | Blank          | Fictional registration | Validate GSTIN only when applicable and with approved rules  | Proposed entity    | `invoice.gstin`       | Financial      | When available or applicable      |
-| `invoice.lineItems` | Line items | Invoice · line items | `InvoiceLineItem[]`            | Required | Editable    | Blank          | Demo consultation      | Require a positive quantity and validated amount per line    | Proposed entity    | `invoice.lineItems`   | Financial      | When the authorized state renders |
+| Field               | Label      | Description          | TypeScript type                | Required | Editability | Default        | Example                | Validation                                                   | Source             | Frontend field      | Classification | Visibility                        |
+| ------------------- | ---------- | -------------------- | ------------------------------ | -------- | ----------- | -------------- | ---------------------- | ------------------------------------------------------------ | ------------------ | ------------------- | -------------- | --------------------------------- |
+| `invoice.id`        | Invoice    | Invoice · invoice    | `string`                       | Required | Read-only   | Existing value | INV-101                | Use an agreed invoice identifier                             | `billing` metadata | `values.invoice`    | Financial      | When the authorized state renders |
+| `pet.name`          | Pet        | Pet · pet            | `string`                       | Required | Editable    | Blank          | Bruno                  | Trim whitespace and require a name or select an existing pet | `billing` metadata | `values.pet`        | Pet            | When the authorized state renders |
+| `invoice.amount`    | Amount (₹) | Invoice · amount (₹) | `string` demo, `number` target | Required | Editable    | Blank          | 500                    | Use a valid nonnegative INR amount and agreed precision      | `billing` metadata | `values.amount`     | Financial      | When the authorized state renders |
+| `invoice.status`    | Status     | Invoice · status     | `string`                       | Required | Editable    | Blank          | Pending                | Use a supported state and eventually derive payment status   | `billing` metadata | `values.status`     | Financial      | When the authorized state renders |
+| `invoice.gstin`     | GSTIN      | Invoice · gstin      | `string`                       | Optional | Editable    | Blank          | Fictional registration | Validate GSTIN only when applicable and with approved rules  | Proposed entity    | `invoice.gstin`     | Financial      | When available or applicable      |
+| `invoice.lineItems` | Line items | Invoice · line items | `InvoiceLineItem[]`            | Required | Editable    | Blank          | Demo consultation      | Require a positive quantity and validated amount per line    | Proposed entity    | `invoice.lineItems` | Financial      | When the authorized state renders |
 
 ## User actions
 

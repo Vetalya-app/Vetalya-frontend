@@ -15,7 +15,7 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
   appointments: [
     {
       time: "09:00",
-      patient: "Bruno",
+      pet: "Bruno",
       caregiver: "Aarav Sharma",
       doctor: "Dr. Mehta",
       service: "Vaccination",
@@ -23,7 +23,7 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     },
     {
       time: "09:30",
-      patient: "Milo",
+      pet: "Milo",
       caregiver: "Riya Patil",
       doctor: "Dr. Iyer",
       service: "Check-up",
@@ -31,7 +31,7 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     },
     {
       time: "10:15",
-      patient: "Luna",
+      pet: "Luna",
       caregiver: "Sana Khan",
       doctor: "Dr. Mehta",
       service: "Follow-up",
@@ -39,14 +39,14 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
     },
     {
       time: "11:00",
-      patient: "Coco",
+      pet: "Coco",
       caregiver: "Priya Joshi",
       doctor: "Dr. Shah",
       service: "Skin consult",
       status: "Confirmed",
     },
   ],
-  patients: [
+  pets: [
     {
       pet: "Bruno",
       speciesBreed: "Dog / Labrador",
@@ -78,13 +78,13 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
   ],
   consultations: [
     {
-      patient: "Bruno",
+      pet: "Bruno",
       doctor: "Dr. Mehta",
       reason: "Vaccination",
       status: "Draft",
     },
     {
-      patient: "Milo",
+      pet: "Milo",
       doctor: "Dr. Iyer",
       reason: "Check-up",
       status: "Waiting",
@@ -93,13 +93,13 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
   prescriptions: [
     {
       prescriptionId: "RX-1001",
-      patient: "Bruno",
+      pet: "Bruno",
       doctor: "Dr. Mehta",
       status: "Issued",
     },
     {
       prescriptionId: "RX-1002",
-      patient: "Milo",
+      pet: "Milo",
       doctor: "Dr. Iyer",
       status: "Draft",
     },
@@ -107,13 +107,13 @@ export const primaryFixtures: Record<ResourceId, RecordValues[]> = {
   billing: [
     {
       invoice: "INV-101",
-      patient: "Bruno",
+      pet: "Bruno",
       amount: "500",
       status: "Paid",
     },
     {
       invoice: "INV-102",
-      patient: "Milo",
+      pet: "Milo",
       amount: "750",
       status: "Pending",
     },
@@ -283,11 +283,11 @@ export const demoSession: Session = {
 };
 
 export const secondaryFixtures: Partial<Record<ResourceId, RecordValues[]>> = {
-  patients: [
+  pets: [
     {
       pet: "Pepper",
       speciesBreed: "Cat / Domestic shorthair",
-      caregiver: "Demo caregiver",
+      caregiver: "Demo pet parent",
       phone: "",
       status: "Active",
     },
@@ -311,8 +311,8 @@ export const secondaryFixtures: Partial<Record<ResourceId, RecordValues[]>> = {
   appointments: [
     {
       time: "10:00",
-      patient: "Pepper",
-      caregiver: "Demo caregiver",
+      pet: "Pepper",
+      caregiver: "Demo pet parent",
       doctor: "Dr. Nair",
       service: "Check-up",
       status: "Confirmed",

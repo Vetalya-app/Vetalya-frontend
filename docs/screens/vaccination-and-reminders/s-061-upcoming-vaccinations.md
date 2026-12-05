@@ -31,7 +31,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/vaccinations` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Vaccination history](../patient-management/s-034-vaccination-history.md), [Vaccination records](../vaccination-and-reminders/s-059-vaccination-records.md), [Follow-up reminders](../vaccination-and-reminders/s-062-follow-up-reminders.md).
+Related screens are [Vaccination history](../pet-management/s-034-vaccination-history.md), [Vaccination records](../vaccination-and-reminders/s-059-vaccination-records.md), [Follow-up reminders](../vaccination-and-reminders/s-062-follow-up-reminders.md).
 
 ## UI structure
 
@@ -43,7 +43,7 @@ The table describes the target workflow. A current source is identified where ap
 
 | Field            | Label         | Description             | TypeScript type | Required | Editability | Default        | Example      | Validation                                                   | Source          | Proposed API property | Classification | Visibility                        |
 | ---------------- | ------------- | ----------------------- | --------------- | -------- | ----------- | -------------- | ------------ | ------------------------------------------------------------ | --------------- | --------------------- | -------------- | --------------------------------- |
-| `patient.name`   | Pet           | Patient · pet           | `string`        | Required | Read-only   | Existing value | Bruno        | Trim whitespace and require a name or select an existing pet | Proposed entity | `patient.name`        | Patient        | When the authorized state renders |
+| `pet.name`       | Pet           | Pet · pet               | `string`        | Required | Read-only   | Existing value | Bruno        | Trim whitespace and require a name or select an existing pet | Proposed entity | `pet.name`            | Pet            | When the authorized state renders |
 | `vaccine.name`   | Vaccine       | Vaccine · vaccine       | `string`        | Required | Read-only   | Existing value | Demo vaccine | Enter or select vaccine recorded by a clinician              | Proposed entity | `vaccine.name`        | Clinical       | When the authorized state renders |
 | `vaccine.dueAt`  | Next due date | Vaccine · next due date | `string`        | Optional | Read-only   | Existing value | 2027-12-07   | ISO 8601 local date where applicable                         | Proposed entity | `vaccine.dueAt`       | Clinical       | When available or applicable      |
 | `caregiver.name` | Caregiver     | Caregiver · caregiver   | `string`        | Required | Read-only   | Existing value | Aarav Sharma | Trim and require a name or select an existing caregiver      | Proposed entity | `caregiver.name`      | Personal       | When the authorized state renders |

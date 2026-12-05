@@ -31,20 +31,20 @@ See [Weekly calendar](s-020-weekly-calendar.md), [Monthly calendar](s-021-monthl
 
 ## UI structure
 
-The Today, Previous, Next and Jump to date controls and the filters sit above the agenda. The agenda shows the selected day and its appointment cards ordered by time. **Today** is marked in the current day’s heading. Each card shows patient, local time, and a text status. The booking affordances are available to members with create access.
+The Today, Previous, Next and Jump to date controls and the filters sit above the agenda. The agenda shows the selected day and its appointment cards ordered by time. **Today** is marked in the current day’s heading. Each card shows pet, local time, and a text status. The booking affordances are available to members with create access.
 
 Older time-only appointments appear in **Unscheduled appointments** within the calendar. Open a record there to review its saved time or assign its date.
 
 ## Field-level data dictionary
 
-| Field            | Label            | Source                      | Behavior                                                   |
-| ---------------- | ---------------- | --------------------------- | ---------------------------------------------------------- |
-| Selected date    | Jump to date     | Calendar view state         | Starts at the current date in Asia/Kolkata                 |
-| `values.date`    | Appointment date | Scoped appointment metadata | ISO local date `YYYY-MM-DD` identifies the day of the card |
-| `values.time`    | Time             | Scoped appointment metadata | Local clock time `HH:mm` in Asia/Kolkata                   |
-| `values.patient` | Patient          | Scoped appointment metadata | Patient label shown on each card                           |
-| `values.doctor`  | Veterinarian     | Scoped appointment metadata | Filter matches the stored veterinarian name                |
-| `values.status`  | Status           | Scoped appointment metadata | Filter and labeled status badge reflect the stored value   |
+| Field           | Label            | Source                      | Behavior                                                   |
+| --------------- | ---------------- | --------------------------- | ---------------------------------------------------------- |
+| Selected date   | Jump to date     | Calendar view state         | Starts at the current date in Asia/Kolkata                 |
+| `values.date`   | Appointment date | Scoped appointment metadata | ISO local date `YYYY-MM-DD` identifies the day of the card |
+| `values.time`   | Time             | Scoped appointment metadata | Local clock time `HH:mm` in Asia/Kolkata                   |
+| `values.pet`    | Pet              | Scoped appointment metadata | Pet label shown on each card                               |
+| `values.doctor` | Veterinarian     | Scoped appointment metadata | Filter matches the stored veterinarian name                |
+| `values.status` | Status           | Scoped appointment metadata | Filter and labeled status badge reflect the stored value   |
 
 ## User actions
 

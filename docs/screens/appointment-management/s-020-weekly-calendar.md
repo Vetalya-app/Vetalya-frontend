@@ -31,18 +31,18 @@ See [Daily calendar](s-019-daily-calendar.md), [Monthly calendar](s-021-monthly-
 
 ## UI structure
 
-The view, date navigation and filters sit above the seven-day board. Day headings identify the displayed local dates and open the selected date in Day view. The current day has a distinct visual marker. Appointment cards display the patient, local time and text status on their saved day. The **Unscheduled appointments** section contains scoped records that have a time and no usable date.
+The view, date navigation and filters sit above the seven-day board. Day headings identify the displayed local dates and open the selected date in Day view. The current day has a distinct visual marker. Appointment cards display the pet, local time and text status on their saved day. The **Unscheduled appointments** section contains scoped records that have a time and no usable date.
 
 ## Field-level data dictionary
 
-| Field                                | Label                   | Source                      | Behavior                                          |
-| ------------------------------------ | ----------------------- | --------------------------- | ------------------------------------------------- |
-| Selected date                        | Jump to date            | Calendar view state         | Determines the displayed Monday-to-Sunday week    |
-| Displayed dates                      | Day headings            | Calendar view state         | Derived from local calendar dates                 |
-| `values.date`                        | Appointment date        | Scoped appointment metadata | Places a card in the corresponding day column     |
-| `values.time`                        | Time                    | Scoped appointment metadata | `HH:mm` local time shown in Indian display format |
-| `values.patient` and `values.status` | Patient and status      | Scoped appointment metadata | Card text summarizes the booking                  |
-| `values.doctor` and `values.status`  | Veterinarian and Status | Scoped appointment metadata | Visible records match selected filters            |
+| Field                               | Label                   | Source                      | Behavior                                          |
+| ----------------------------------- | ----------------------- | --------------------------- | ------------------------------------------------- |
+| Selected date                       | Jump to date            | Calendar view state         | Determines the displayed Monday-to-Sunday week    |
+| Displayed dates                     | Day headings            | Calendar view state         | Derived from local calendar dates                 |
+| `values.date`                       | Appointment date        | Scoped appointment metadata | Places a card in the corresponding day column     |
+| `values.time`                       | Time                    | Scoped appointment metadata | `HH:mm` local time shown in Indian display format |
+| `values.pet` and `values.status`    | Pet and status          | Scoped appointment metadata | Card text summarizes the booking                  |
+| `values.doctor` and `values.status` | Veterinarian and Status | Scoped appointment metadata | Visible records match selected filters            |
 
 ## User actions
 

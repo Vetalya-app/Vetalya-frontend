@@ -31,7 +31,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/vaccinations` when the parent route or workflow is available. Dismiss the dialog to return to the initiating page and control.
 
-Related screens are [Vaccination history](../patient-management/s-034-vaccination-history.md), [Vaccination records](../vaccination-and-reminders/s-059-vaccination-records.md), [Upcoming vaccinations](../vaccination-and-reminders/s-061-upcoming-vaccinations.md).
+Related screens are [Vaccination history](../pet-management/s-034-vaccination-history.md), [Vaccination records](../vaccination-and-reminders/s-059-vaccination-records.md), [Upcoming vaccinations](../vaccination-and-reminders/s-061-upcoming-vaccinations.md).
 
 ## UI structure
 
@@ -43,7 +43,7 @@ The table describes the target workflow. A current source is identified where ap
 
 | Field                    | Label           | Description                 | TypeScript type | Required | Editability | Default | Example              | Validation                                                   | Source          | Proposed API property    | Classification | Visibility                        |
 | ------------------------ | --------------- | --------------------------- | --------------- | -------- | ----------- | ------- | -------------------- | ------------------------------------------------------------ | --------------- | ------------------------ | -------------- | --------------------------------- |
-| `patient.name`           | Pet             | Patient · pet               | `string`        | Required | Editable    | Blank   | Bruno                | Trim whitespace and require a name or select an existing pet | Proposed entity | `patient.name`           | Patient        | When the authorized state renders |
+| `pet.name`               | Pet             | Pet · pet                   | `string`        | Required | Editable    | Blank   | Bruno                | Trim whitespace and require a name or select an existing pet | Proposed entity | `pet.name`               | Pet            | When the authorized state renders |
 | `vaccine.name`           | Vaccine         | Vaccine · vaccine           | `string`        | Required | Editable    | Blank   | Demo vaccine         | Enter or select vaccine recorded by a clinician              | Proposed entity | `vaccine.name`           | Clinical       | When the authorized state renders |
 | `vaccine.batch`          | Batch number    | Vaccine · batch number      | `string`        | Optional | Editable    | Blank   | DEMO-BATCH           | Require where applicable for traceability                    | Proposed entity | `vaccine.batch`          | Clinical       | When available or applicable      |
 | `vaccine.administeredAt` | Administered at | Vaccine · administered at   | `string`        | Required | Editable    | Blank   | 2026-12-07T04:30:00Z | Use an ISO 8601 date or agreed instant                       | Proposed entity | `vaccine.administeredAt` | Clinical       | When the authorized state renders |
@@ -67,7 +67,7 @@ Initial, loading, empty, populated, validation error where editable, service err
 
 ## Business rules
 
-Record the administered event and its clinician and patient references.
+Record the administered event and its clinician and pet references.
 
 Frontend checks guide the demo. Authoritative validation, access control and audit attribution belong to the future backend.
 
@@ -82,14 +82,14 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Test cases
 
 - **Positive.** Exercise “Record administered vaccination” from an eligible state with fictional data and verify the resulting visible state.
-- **Negative.** Select an ineligible input or state and test the rule “Record the administered event and its clinician and patient references”.
+- **Negative.** Select an ineligible input or state and test the rule “Record the administered event and its clinician and pet references”.
 - **Boundary.** Exercise the first or empty state and a narrow viewport using only keyboard controls.
 - **Permission.** Repeat as an ineligible role or in a different organization and verify access varies with the documented scope.
 
 ## Acceptance criteria
 
 - Given an eligible user and the required data, when they choose “Record administered vaccination”, then the resulting state or documented recovery path is available.
-- Given an ineligible request, when the user invokes the action, then the app preserves the rule “Record the administered event and its clinician and patient references”.
+- Given an ineligible request, when the user invokes the action, then the app preserves the rule “Record the administered event and its clinician and pet references”.
 
 ## Visual reference
 

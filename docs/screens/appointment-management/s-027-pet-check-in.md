@@ -1,11 +1,11 @@
-# Patient check-in
+# Pet check-in
 
 ## Screen identification
 
 | Field                 | Value                                     |
 | --------------------- | ----------------------------------------- |
 | Screen ID             | S-027                                     |
-| Screen name           | Patient check-in                          |
+| Screen name           | Pet check-in                              |
 | Module                | Appointment management                    |
 | Route or parent       | `/dashboard`, `/appointments`             |
 | Presentation          | Appointment action                        |
@@ -44,16 +44,16 @@ The schedule and directory render **Check in** beside eligible records. While th
 
 Current metadata uses string values in the record service. Fields marked proposed describe the expected target model. Defaults apply to new records and existing records prefill saved values.
 
-| Field                     | Label         | Description                 | TypeScript type | Required | Editability | Default        | Example              | Validation                                                        | Source                  | Proposed API property     | Classification | Visibility                        |
+| Field                     | Label         | Description                 | TypeScript type | Required | Editability | Default        | Example              | Validation                                                        | Source                  | Frontend field            | Classification | Visibility                        |
 | ------------------------- | ------------- | --------------------------- | --------------- | -------- | ----------- | -------------- | -------------------- | ----------------------------------------------------------------- | ----------------------- | ------------------------- | -------------- | --------------------------------- |
-| `patient.name`            | Pet           | Patient · pet               | `string`        | Required | Read-only   | Existing value | Bruno                | Trim whitespace and require a name or select an existing pet      | `appointments` metadata | `values.patient`          | Patient        | When the authorized state renders |
+| `pet.name`                | Pet           | Pet · pet                   | `string`        | Required | Read-only   | Existing value | Bruno                | Trim whitespace and require a name or select an existing pet      | `appointments` metadata | `values.pet`              | Pet            | When the authorized state renders |
 | `appointment.time`        | Time          | Appointment · time          | `string`        | Required | Read-only   | Existing value | 09:00                | Require a valid local time and match approved booking rules       | `appointments` metadata | `values.time`             | Appointment    | When the authorized state renders |
 | `appointment.status`      | Status        | Appointment · status        | `string`        | Required | Read-only   | Existing value | Confirmed            | Use a supported status transition for persisted lifecycle changes | `appointments` metadata | `values.status`           | Appointment    | When the authorized state renders |
 | `appointment.checkedInAt` | Checked in at | Appointment · checked in at | `string`        | Optional | Read-only   | Existing value | 2026-12-07T03:30:00Z | ISO 8601 arrival instant where captured                           | Proposed entity         | `appointment.checkedInAt` | Appointment    | When available or applicable      |
 
 ## User actions
 
-- **Check in patient.** Requires `appointment.update`, the eligible state and correct scope described above. Check input and report validation before submission. Use the labeled control to trigger the action. The demonstrated metadata uses the proposed `PATCH /organizations/{organizationId}/locations/{locationId}/records/{resource}/{recordId}` contract family for `appointments`. On success, refresh the appointment queries used by the dashboard, directory and calendar. On failure, retain current context and report recoverable validation or service feedback.
+- **Check in pet.** Requires `appointment.update`, the eligible state and correct scope described above. Check input and report validation before submission. Use the labeled control to trigger the action. The demonstrated metadata uses the proposed `PATCH /organizations/{organizationId}/locations/{locationId}/records/{resource}/{recordId}` contract family for `appointments`. On success, refresh the appointment queries used by the dashboard, directory and calendar. On failure, retain current context and report recoverable validation or service feedback.
 
 ## Data dependencies
 
@@ -81,7 +81,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 
 ## Test cases
 
-- **Positive.** Exercise “Check in patient” from an eligible state with fictional data and verify the resulting visible state.
+- **Positive.** Exercise “Check in pet” from an eligible state with fictional data and verify the resulting visible state.
 - **Negative.** Select an ineligible input or state and test the rule “Only an appointment in an eligible state can move to checked in”.
 - **Boundary.** Exercise the first or empty state and a narrow viewport using only keyboard controls.
 - **Permission.** Repeat as an ineligible role or in a different organization and verify access varies with the documented scope.
@@ -93,4 +93,4 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 
 ## Visual reference
 
-![Demo screenshot of Patient check-in](../visuals/s-027.png)
+![Demo screenshot of Pet check-in](../visuals/s-027.png)

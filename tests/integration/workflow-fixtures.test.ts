@@ -18,16 +18,14 @@ describe("workflow examples", () => {
       organizationId: vaccination.organizationId,
       locationId: vaccination.locationId,
     };
-    const [patients, doctors, appointments, invoices] = await Promise.all([
-      repository.list("patients", scope),
+    const [pets, doctors, appointments, invoices] = await Promise.all([
+      repository.list("pets", scope),
       repository.list("team", scope),
       repository.list("appointments", scope),
       repository.list("billing", scope),
     ]);
 
-    const patient = patients.items.find(
-      ({ id }) => id === vaccination.patientId,
-    );
+    const pet = pets.items.find(({ id }) => id === vaccination.petId);
     const veterinarian = doctors.items.find(
       ({ id }) => id === vaccination.veterinarianId,
     );
@@ -35,9 +33,9 @@ describe("workflow examples", () => {
       ({ id }) => id === vaccination.appointmentId,
     );
     const invoice = invoices.items.find(({ id }) => id === payment.invoiceId);
-    expect(patient?.id).toBe(caregiver.patientId);
-    expect(patient?.values.caregiver).toBe(caregiver.displayName);
-    expect(appointment?.values.patient).toBe(patient?.values.pet);
+    expect(pet?.id).toBe(caregiver.petId);
+    expect(pet?.values.caregiver).toBe(caregiver.displayName);
+    expect(appointment?.values.pet).toBe(pet?.values.pet);
     expect(appointment?.values.doctor).toBe(veterinarian?.values.name);
     expect(invoice?.values.status).toBe("Paid");
     expect(Number(invoice?.values.amount) * 100).toBe(payment.amountMinor);

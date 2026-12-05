@@ -33,13 +33,13 @@ The month heading and the date and filter controls precede the calendar board. E
 
 ## Field-level data dictionary
 
-| Field                                               | Label            | Source                      | Behavior                                                     |
-| --------------------------------------------------- | ---------------- | --------------------------- | ------------------------------------------------------------ |
-| Displayed month                                     | Month            | Calendar view state         | Formatted for India and derived from the selected local date |
-| Selected date                                       | Jump to date     | Calendar view state         | Finds the corresponding month                                |
-| `values.date`                                       | Date             | Scoped appointment metadata | Determines the month and day placement                       |
-| `values.patient`, `values.time` and `values.status` | Appointment card | Scoped appointment metadata | Show the patient, local time and status label                |
-| Veterinarian and Status filters                     | Filter controls  | Scoped appointment metadata | Use the active location’s veterinarian and status values     |
+| Field                                           | Label            | Source                      | Behavior                                                     |
+| ----------------------------------------------- | ---------------- | --------------------------- | ------------------------------------------------------------ |
+| Displayed month                                 | Month            | Calendar view state         | Formatted for India and derived from the selected local date |
+| Selected date                                   | Jump to date     | Calendar view state         | Finds the corresponding month                                |
+| `values.date`                                   | Date             | Scoped appointment metadata | Determines the month and day placement                       |
+| `values.pet`, `values.time` and `values.status` | Appointment card | Scoped appointment metadata | Show the pet, local time and status label                    |
+| Veterinarian and Status filters                 | Filter controls  | Scoped appointment metadata | Use the active location’s veterinarian and status values     |
 
 ## User actions
 

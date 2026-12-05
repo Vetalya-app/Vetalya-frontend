@@ -46,30 +46,30 @@ The phase column records the requested sequencing. Phase 1 foundation and Phase 
 | S-024 | Reschedule appointment | Existing but incomplete | Free-text time edits with no rescheduling workflow                      | 2     | Proposed MVP candidate | Record dialog at `/appointments`       |
 | S-025 | Cancel appointment     | Existing but incomplete | Free-text status edits with no cancellation workflow                    | 2     | Proposed MVP candidate | Confirmation dialog at `/appointments` |
 | S-026 | Walk-in registration   | Existing but incomplete | Bookings and walk-ins share an undifferentiated form                    | 2     | Proposed MVP candidate | Record dialog at `/appointments`       |
-| S-027 | Patient check-in       | Existing but incomplete | Fixture contains a checked-in status and status can be entered as text  | 2     | Proposed MVP candidate | Appointment action at `/appointments`  |
+| S-027 | Pet check-in           | Existing but incomplete | Fixture contains a checked-in status and status can be entered as text  | 2     | Proposed MVP candidate | Appointment action at `/appointments`  |
 | S-028 | Waiting queue          | Existing but incomplete | Waiting appears as a fixture and status filter                          | 2     | Proposed MVP candidate | List filter or tab at `/appointments`  |
 
-## Patient management
+## Pet management
 
-| ID    | Screen or state                     | Baseline                | Evidence                                                                    | Phase | Release disposition     | Proposed UX                                   |
-| ----- | ----------------------------------- | ----------------------- | --------------------------------------------------------------------------- | ----- | ----------------------- | --------------------------------------------- |
-| S-029 | Patient directory                   | Existing but incomplete | Searchable pet metadata with generic add and edit                           | 2     | Proposed MVP candidate  | List page at `/patients`                      |
-| S-030 | Register new pet                    | Existing but incomplete | Generic pet, species or breed, caregiver, phone and status fields           | 2     | Proposed MVP candidate  | Record dialog at `/patients`                  |
-| S-031 | Edit pet details                    | Existing but incomplete | Existing pet rows open the metadata editor                                  | 2     | Proposed MVP candidate  | Record dialog at `/patients`                  |
-| S-032 | Patient profile                     | Existing but incomplete | Editor exposes row metadata only                                            | 2     | Proposed MVP candidate  | Detail drawer or page at `/patients`          |
-| S-033 | Medical history                     | Missing                 | No clinical history projection                                              | 3     | Planned for later phase | Patient profile tab at `/patients`            |
-| S-034 | Vaccination history                 | Missing                 | No vaccination history                                                      | 3     | Planned for later phase | Patient profile tab at `/patients`            |
-| S-035 | Allergy and health-alert management | Missing                 | No allergy or alert fields                                                  | 3     | Planned for later phase | Patient profile tab and dialog at `/patients` |
-| S-036 | Document history                    | Missing                 | No document relationship or file view                                       | 3     | Planned for later phase | Patient profile tab at `/patients`            |
-| S-037 | Caregiver management                | Existing but incomplete | Caregiver names and contacts appear as row text with no authorization model | 2     | Proposed MVP candidate  | List page and patient tab at `/caregivers`    |
-| S-038 | Add authorized caregiver            | Missing                 | No linked caregiver authorization action                                    | 2     | Proposed MVP candidate  | Record dialog at `/caregivers`                |
+| ID    | Screen or state                     | Baseline                | Evidence                                                                    | Phase | Release disposition     | Proposed UX                            |
+| ----- | ----------------------------------- | ----------------------- | --------------------------------------------------------------------------- | ----- | ----------------------- | -------------------------------------- |
+| S-029 | Pet directory                       | Existing but incomplete | Searchable pet metadata with generic add and edit                           | 2     | Proposed MVP candidate  | List page at `/pets`                   |
+| S-030 | Register new pet                    | Existing but incomplete | Generic pet, species or breed, caregiver, phone and status fields           | 2     | Proposed MVP candidate  | Record dialog at `/pets`               |
+| S-031 | Edit pet details                    | Existing but incomplete | Existing pet rows open the metadata editor                                  | 2     | Proposed MVP candidate  | Record dialog at `/pets`               |
+| S-032 | Pet profile                         | Existing but incomplete | Editor exposes row metadata only                                            | 2     | Proposed MVP candidate  | Detail drawer or page at `/pets`       |
+| S-033 | Medical history                     | Missing                 | No clinical history projection                                              | 3     | Planned for later phase | Pet profile tab at `/pets`             |
+| S-034 | Vaccination history                 | Missing                 | No vaccination history                                                      | 3     | Planned for later phase | Pet profile tab at `/pets`             |
+| S-035 | Allergy and health-alert management | Missing                 | No allergy or alert fields                                                  | 3     | Planned for later phase | Pet profile tab and dialog at `/pets`  |
+| S-036 | Document history                    | Missing                 | No document relationship or file view                                       | 3     | Planned for later phase | Pet profile tab at `/pets`             |
+| S-037 | Caregiver management                | Existing but incomplete | Caregiver names and contacts appear as row text with no authorization model | 2     | Proposed MVP candidate  | List page and pet tab at `/caregivers` |
+| S-038 | Add authorized caregiver            | Missing                 | No linked caregiver authorization action                                    | 2     | Proposed MVP candidate  | Record dialog at `/caregivers`         |
 
 ## Consultation management
 
 | ID    | Screen or state                | Baseline                | Evidence                                                     | Phase | Release disposition     | Proposed UX                                             |
 | ----- | ------------------------------ | ----------------------- | ------------------------------------------------------------ | ----- | ----------------------- | ------------------------------------------------------- |
 | S-039 | Consultation queue             | Existing but incomplete | Searchable draft and waiting metadata                        | 3     | Planned for later phase | List page at `/consultations`                           |
-| S-040 | Consultation workspace         | Existing but incomplete | Generic patient, doctor, reason and status fields            | 3     | Planned for later phase | Workspace page or drawer at `/consultations`            |
+| S-040 | Consultation workspace         | Existing but incomplete | Generic pet, doctor, reason and status fields                | 3     | Planned for later phase | Workspace page or drawer at `/consultations`            |
 | S-041 | Vitals entry                   | Missing                 | No structured vitals fields                                  | 3     | Planned for later phase | Workspace section at `/consultations`                   |
 | S-042 | Clinical history and symptoms  | Existing but incomplete | Reason is available as free text                             | 3     | Planned for later phase | Workspace section at `/consultations`                   |
 | S-043 | Clinical examination           | Missing                 | No examination fields                                        | 3     | Planned for later phase | Workspace section at `/consultations`                   |
@@ -85,7 +85,7 @@ The phase column records the requested sequencing. Phase 1 foundation and Phase 
 | ID    | Screen or state                       | Baseline                | Evidence                                                  | Phase | Release disposition     | Proposed UX                                         |
 | ----- | ------------------------------------- | ----------------------- | --------------------------------------------------------- | ----- | ----------------------- | --------------------------------------------------- |
 | S-050 | Prescription directory                | Existing but incomplete | Search, filter and generic metadata editing               | 3     | Planned for later phase | List page at `/prescriptions`                       |
-| S-051 | Create prescription                   | Existing but incomplete | Rx ID, patient, doctor and status metadata only           | 3     | Planned for later phase | Record dialog at `/prescriptions`                   |
+| S-051 | Create prescription                   | Existing but incomplete | Rx ID, pet, doctor and status metadata only               | 3     | Planned for later phase | Record dialog at `/prescriptions`                   |
 | S-052 | Medication editor                     | Missing                 | No medication fields                                      | 3     | Planned for later phase | Workspace section or dialog at `/prescriptions`     |
 | S-053 | Draft prescription preview            | Missing                 | No rendering of draft content                             | 3     | Planned for later phase | Document preview state at `/prescriptions`          |
 | S-054 | Finalization confirmation             | Missing                 | An issued status can be typed with no finalization action | 3     | Planned for later phase | Confirmation dialog at `/prescriptions`             |
@@ -109,7 +109,7 @@ The phase column records the requested sequencing. Phase 1 foundation and Phase 
 | ID    | Screen or state      | Baseline                | Evidence                                                  | Phase | Release disposition     | Proposed UX                                   |
 | ----- | -------------------- | ----------------------- | --------------------------------------------------------- | ----- | ----------------------- | --------------------------------------------- |
 | S-064 | Billing dashboard    | Existing but incomplete | Searchable invoice metadata and INR column                | 4     | Planned for later phase | List page at `/billing`                       |
-| S-065 | Create invoice       | Existing but incomplete | Generic invoice number, patient, amount and status fields | 4     | Planned for later phase | Record dialog at `/billing`                   |
+| S-065 | Create invoice       | Existing but incomplete | Generic invoice number, pet, amount and status fields     | 4     | Planned for later phase | Record dialog at `/billing`                   |
 | S-066 | Invoice details      | Existing but incomplete | Selecting a row opens a generic metadata editor           | 4     | Planned for later phase | Detail drawer or page at `/billing`           |
 | S-067 | Record payment       | Existing but incomplete | Paid can be entered as status text with no payment record | 4     | Planned for later phase | Payment dialog at `/billing`                  |
 | S-068 | Payment history      | Missing                 | No payment event history                                  | 4     | Planned for later phase | Invoice tab or drawer section at `/billing`   |

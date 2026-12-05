@@ -5,7 +5,7 @@ const organizationId = "green-paws";
 const locationId = "pune-main";
 const locationScope = `${organizationId}/${locationId}`;
 const clinicScope = { organizationId, locationId };
-const patientId = fixtureId("patients", organizationId, 0);
+const petId = fixtureId("pets", organizationId, 0);
 const veterinarianId = fixtureId("team", organizationId, 0);
 const caregiverId = "fixture-caregiver-green-paws-1";
 const appointmentId = fixtureId("appointments", locationScope, 0);
@@ -14,7 +14,7 @@ const invoiceId = fixtureId("billing", locationScope, 0);
 type OrganizationScope = { organizationId: string };
 type LocationScope = OrganizationScope & { locationId: string };
 type ClinicalReference = LocationScope & {
-  patientId: string;
+  petId: string;
   veterinarianId: string;
 };
 
@@ -23,7 +23,7 @@ type PlannedWorkflowFixtures = {
     OrganizationScope & {
       id: string;
       displayName: string;
-      patientId: string;
+      petId: string;
       authorized: boolean;
     }
   >;
@@ -55,7 +55,7 @@ export const plannedWorkflowFixtures: PlannedWorkflowFixtures = {
       id: caregiverId,
       organizationId,
       displayName: "Aarav Sharma",
-      patientId,
+      petId,
       authorized: true,
     },
   ],
@@ -63,7 +63,7 @@ export const plannedWorkflowFixtures: PlannedWorkflowFixtures = {
     {
       id: "fixture-vaccination-green-paws-1",
       ...clinicScope,
-      patientId,
+      petId,
       veterinarianId,
       appointmentId,
       status: "scheduled",

@@ -38,7 +38,7 @@ Related workflow is [Appointment Lifecycle](../../workflows/APPOINTMENT_LIFECYCL
 
 ## UI structure
 
-The appointment list shows a Cancel appointment action beside eligible rows. The Cancel appointment? confirmation names the patient and explains that the row remains in the directory. Confirming updates status to Cancelled and announces success.
+The appointment list shows a Cancel appointment action beside eligible rows. The Cancel appointment? confirmation names the pet and explains that the row remains in the directory. Confirming updates status to Cancelled and announces success.
 
 ## Field-level data dictionary
 

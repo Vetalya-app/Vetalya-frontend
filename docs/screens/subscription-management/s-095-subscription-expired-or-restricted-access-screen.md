@@ -33,7 +33,7 @@ The expiry scenario blocks workspace writes for the affected membership. Histori
 
 Enter from `/subscriptions` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Document history](../patient-management/s-036-document-history.md), [Caregiver document release](../prescription-management/s-058-caregiver-document-release.md), [Current subscription](../subscription-management/s-089-current-subscription.md).
+Related screens are [Document history](../pet-management/s-036-document-history.md), [Caregiver document release](../prescription-management/s-058-caregiver-document-release.md), [Current subscription](../subscription-management/s-089-current-subscription.md).
 Related workflow is [Subscription Expiry Access](../../workflows/SUBSCRIPTION_EXPIRY_ACCESS.md).
 
 ## UI structure

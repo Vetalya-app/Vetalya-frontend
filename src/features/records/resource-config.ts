@@ -30,9 +30,9 @@ const status = (...options: string[]): Field => ({
   label: "Status",
   options,
 });
-const patient = field("patient", "Patient");
+const pet = field("pet", "Pet");
 const doctor = field("doctor", "Doctor");
-const caregiver = field("caregiver", "Caregiver");
+const petParent = field("caregiver", "Pet parent");
 
 export const resources: Record<ResourceId, Resource> = {
   appointments: {
@@ -45,8 +45,8 @@ export const resources: Record<ResourceId, Resource> = {
     fields: [
       field("time", "Time", "time"),
       { ...field("date", "Date", "date"), optional: true },
-      patient,
-      caregiver,
+      pet,
+      petParent,
       doctor,
       field("service", "Service"),
       {
@@ -55,17 +55,17 @@ export const resources: Record<ResourceId, Resource> = {
       },
     ],
   },
-  patients: {
-    title: "Patients",
-    description: "Manage pet profiles and caregiver details.",
+  pets: {
+    title: "Pets",
+    description: "Manage pet profiles and pet parent contact details.",
     scope: "organization",
     read: "patient.read",
     create: "patient.create",
     update: "patient.update",
     fields: [
-      field("pet", "Pet"),
+      pet,
       field("speciesBreed", "Species / breed"),
-      caregiver,
+      petParent,
       { ...field("phone", "Phone", "phone"), optional: true },
       status("Active", "Inactive"),
     ],
@@ -78,7 +78,7 @@ export const resources: Record<ResourceId, Resource> = {
     create: "consultation.create",
     update: "consultation.update",
     fields: [
-      patient,
+      pet,
       doctor,
       field("reason", "Reason"),
       { ...status("Draft", "Waiting", "Finalized"), managed: true },
@@ -93,7 +93,7 @@ export const resources: Record<ResourceId, Resource> = {
     update: "prescription.update",
     fields: [
       field("prescriptionId", "Rx ID"),
-      patient,
+      pet,
       doctor,
       { ...status("Draft", "Issued"), managed: true },
     ],
@@ -107,7 +107,7 @@ export const resources: Record<ResourceId, Resource> = {
     update: "billing.manage",
     fields: [
       field("invoice", "Invoice"),
-      patient,
+      pet,
       field("amount", "Amount (₹)", "amount"),
       status("Paid", "Pending"),
     ],

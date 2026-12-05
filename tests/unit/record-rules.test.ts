@@ -17,9 +17,9 @@ describe("record validation", () => {
       status: "Active",
     };
 
-    expect(validationErrors("patients", values)).toEqual({});
+    expect(validationErrors("pets", values)).toEqual({});
     expect(
-      validationErrors("patients", { ...values, pet: " ", phone: "123" }),
+      validationErrors("pets", { ...values, pet: " ", phone: "123" }),
     ).toEqual({
       pet: expect.any(String),
       phone: expect.any(String),
@@ -46,7 +46,7 @@ describe("record validation", () => {
     const timeOnly = {
       ...initialValues("appointments"),
       time: "12:30",
-      patient: "Sample pet",
+      pet: "Sample pet",
       caregiver: "Sample caregiver",
       doctor: "Dr. Fixture",
       service: "Check-up",
@@ -77,7 +77,7 @@ describe("record validation", () => {
     const invoice = {
       ...initialValues("billing"),
       invoice: "DEMO-104",
-      patient: "Bruno",
+      pet: "Bruno",
     };
 
     expect(validationErrors("billing", { ...invoice, amount: "0.01" })).toEqual(

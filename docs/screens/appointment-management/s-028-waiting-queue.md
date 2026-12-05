@@ -19,7 +19,7 @@ A dedicated triage queue is proposed.
 
 ## Business purpose
 
-Find patients already waiting to be seen.
+Find pets already waiting to be seen.
 
 ## Access control
 
@@ -33,7 +33,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/appointments` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Appointment list](../appointment-management/s-018-appointment-list.md), [Patient check-in](../appointment-management/s-027-patient-check-in.md), [Consultation queue](../consultation-management/s-039-consultation-queue.md).
+Related screens are [Appointment list](../appointment-management/s-018-appointment-list.md), [Pet check-in](../appointment-management/s-027-pet-check-in.md), [Consultation queue](../consultation-management/s-039-consultation-queue.md).
 Related workflow is [Appointment Lifecycle](../../workflows/APPOINTMENT_LIFECYCLE.md).
 
 ## UI structure
@@ -44,15 +44,15 @@ A page heading precedes search, status filter and sortable table columns. Rows d
 
 Current metadata uses string values in the record service. Fields marked proposed describe the expected target model. Defaults apply to new records and existing records prefill saved values.
 
-| Field                | Label          | Description                 | TypeScript type | Required | Editability | Default        | Example   | Validation                                                        | Source                  | Proposed API property | Classification | Visibility                        |
-| -------------------- | -------------- | --------------------------- | --------------- | -------- | ----------- | -------------- | --------- | ----------------------------------------------------------------- | ----------------------- | --------------------- | -------------- | --------------------------------- |
-| `appointment.time`   | Time           | Appointment · time          | `string`        | Required | Read-only   | Existing value | 09:00     | Require a valid local time and match approved booking rules       | `appointments` metadata | `values.time`         | Appointment    | When the authorized state renders |
-| `patient.name`       | Pet            | Patient · pet               | `string`        | Required | Read-only   | Existing value | Bruno     | Trim whitespace and require a name or select an existing pet      | `appointments` metadata | `values.patient`      | Patient        | When the authorized state renders |
-| `vet.name`           | Veterinarian   | Veterinarian · veterinarian | `string`        | Required | Read-only   | Existing value | Dr. Mehta | Select a veterinarian in scope for linked records                 | `appointments` metadata | `values.doctor`       | Staff          | When the authorized state renders |
-| `appointment.status` | Status         | Appointment · status        | `string`        | Required | Read-only   | Existing value | Confirmed | Use a supported status transition for persisted lifecycle changes | `appointments` metadata | `values.status`       | Appointment    | When the authorized state renders |
-| `search`             | Search records | Search term                 | `string`        | Optional | Editable    | Empty          | Bruno     | Treat input as plain text                                         | List control            | `search`              | User input     | Table toolbar                     |
-| `status`             | Filter status  | Exact list status           | `string`        | Optional | Editable    | All            | Active    | Use returned choices                                              | List control            | `status`              | Internal       | Table toolbar                     |
-| `page`               | Page           | Result window               | `number`        | Required | Editable    | 1              | 2         | Use positive page in result range                                 | Pagination              | `page`                | Internal       | Multi-page result                 |
+| Field                | Label          | Description                 | TypeScript type | Required | Editability | Default        | Example   | Validation                                                        | Source                  | Frontend field  | Classification | Visibility                        |
+| -------------------- | -------------- | --------------------------- | --------------- | -------- | ----------- | -------------- | --------- | ----------------------------------------------------------------- | ----------------------- | --------------- | -------------- | --------------------------------- |
+| `appointment.time`   | Time           | Appointment · time          | `string`        | Required | Read-only   | Existing value | 09:00     | Require a valid local time and match approved booking rules       | `appointments` metadata | `values.time`   | Appointment    | When the authorized state renders |
+| `pet.name`           | Pet            | Pet · pet                   | `string`        | Required | Read-only   | Existing value | Bruno     | Trim whitespace and require a name or select an existing pet      | `appointments` metadata | `values.pet`    | Pet            | When the authorized state renders |
+| `vet.name`           | Veterinarian   | Veterinarian · veterinarian | `string`        | Required | Read-only   | Existing value | Dr. Mehta | Select a veterinarian in scope for linked records                 | `appointments` metadata | `values.doctor` | Staff          | When the authorized state renders |
+| `appointment.status` | Status         | Appointment · status        | `string`        | Required | Read-only   | Existing value | Confirmed | Use a supported status transition for persisted lifecycle changes | `appointments` metadata | `values.status` | Appointment    | When the authorized state renders |
+| `search`             | Search records | Search term                 | `string`        | Optional | Editable    | Empty          | Bruno     | Treat input as plain text                                         | List control            | `search`        | User input     | Table toolbar                     |
+| `status`             | Filter status  | Exact list status           | `string`        | Optional | Editable    | All            | Active    | Use returned choices                                              | List control            | `status`        | Internal       | Table toolbar                     |
+| `page`               | Page           | Result window               | `number`        | Required | Editable    | 1              | 2         | Use positive page in result range                                 | Pagination              | `page`          | Internal       | Multi-page result                 |
 
 ## User actions
 

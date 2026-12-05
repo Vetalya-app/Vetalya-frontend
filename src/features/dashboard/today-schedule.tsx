@@ -114,7 +114,7 @@ export function TodaySchedule({
           <>
             <div className={styles.columnLabels} aria-hidden="true">
               <span>Time</span>
-              <span>Patient</span>
+              <span>Pet</span>
               <span>Veterinarian</span>
               <span>Status</span>
             </div>
@@ -124,7 +124,7 @@ export function TodaySchedule({
             >
               {visible.map((record) => {
                 const {
-                  patient = "Appointment",
+                  pet = "Appointment",
                   time,
                   doctor,
                   status,
@@ -136,11 +136,11 @@ export function TodaySchedule({
                     </span>
                     <button
                       type="button"
-                      aria-label={`Open appointment: ${patient}`}
-                      className={styles.patient}
+                      aria-label={`Open appointment: ${pet}`}
+                      className={styles.pet}
                       onClick={() => onOpen(record)}
                     >
-                      <span>{patient}</span>
+                      <span>{pet}</span>
                       <ChevronRight size={15} aria-hidden="true" />
                     </button>
                     <span className={styles.doctor}>
@@ -153,7 +153,7 @@ export function TodaySchedule({
                       <button
                         type="button"
                         className={styles.checkIn}
-                        aria-label={`Check in ${patient}`}
+                        aria-label={`Check in ${pet}`}
                         disabled={pendingId !== undefined}
                         onClick={() => onCheckIn(record)}
                       >

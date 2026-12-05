@@ -16,7 +16,9 @@ export function parseWorkspaceDestination(
   value: string | string[] | undefined,
 ) {
   if (typeof value !== "string" || /[\r\n\t]/.test(value)) return undefined;
-  return protectedRoutes.has(pathOf(value)) ? value : undefined;
+  const path = pathOf(value);
+  if (path === "/patients") return `/pets${value.slice(path.length)}`;
+  return protectedRoutes.has(path) ? value : undefined;
 }
 
 export function authenticationHref(

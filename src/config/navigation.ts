@@ -38,7 +38,7 @@ export const workspaceNavigation = [
       entry("/dashboard", "Overview", LayoutDashboard, "dashboard.read"),
       entry("/appointments", "Appointments", CalendarDays, "appointment.read"),
       entry("/calendar", "Calendar", Clock, "appointment.read"),
-      entry("/patients", "Patients", PawPrint, "patient.read"),
+      entry("/pets", "Pets", PawPrint, "patient.read"),
       entry(
         "/consultations",
         "Consultations",

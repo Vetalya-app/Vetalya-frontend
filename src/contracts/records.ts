@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const resourceIds = [
   "appointments",
-  "patients",
+  "pets",
   "consultations",
   "prescriptions",
   "billing",

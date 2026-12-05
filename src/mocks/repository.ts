@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  fromLegacyPetRecord,
+  legacyResourceId,
+} from "@/contracts/legacy-pet-records";
+import {
   recordSchema,
   type ListOptions,
   type RecordPage,
@@ -30,7 +34,7 @@ import {
 import { fixtureId } from "./fixture-id";
 import { runScenario, type Scenario } from "./scenarios";
 
-const storageKey = "vetalya-demo-v2";
+const storageKey = "vetalya-demo-v3";
 const snapshotSchema = z.record(z.string(), z.array(recordSchema));
 const legacySchema = z.object({
   data: z.record(z.string(), z.array(z.array(z.string()))).optional(),
@@ -64,7 +68,7 @@ function seed(resource: ResourceId, scope: string): ResourceRecord[] {
       : undefined;
   const today = offsets ? appointmentToday() : undefined;
   return values.map((values, index) => {
-    const offset = values.patient ? offsets?.[values.patient] : undefined;
+    const offset = values.pet ? offsets?.[values.pet] : undefined;
     return {
       id: fixtureId(resource, scope, index),
       revision: 1,
@@ -88,6 +92,21 @@ function readJson(storage: Storage, key: string): unknown {
 }
 
 function migrate(storage: Storage): Snapshot {
+  const v2 = snapshotSchema.safeParse(readJson(storage, "vetalya-demo-v2"));
+  if (v2.success) {
+    const snapshot: Snapshot = {};
+    for (const [key, records] of Object.entries(v2.data)) {
+      const resource = key.slice(key.lastIndexOf(":") + 1);
+      const canonicalKey =
+        resource === "patients" ? key.replace(/patients$/, "pets") : key;
+      if (key !== canonicalKey && canonicalKey in v2.data) continue;
+      snapshot[canonicalKey] = records.map((record) =>
+        fromLegacyPetRecord(resource, record),
+      );
+    }
+    return snapshot;
+  }
+
   const old = legacySchema.safeParse(readJson(storage, "vetalya-demo-v1"));
   if (!old.success) return {};
   const snapshot: Snapshot = {};
@@ -97,12 +116,13 @@ function migrate(storage: Storage): Snapshot {
       resource === "appointments"
         ? resources[resource].fields.filter((field) => field.name !== "date")
         : resources[resource].fields;
-    const rows = old.data.data?.[resource];
+    const legacyResource = legacyResourceId(resource);
+    const rows = old.data.data?.[legacyResource];
     if (rows) {
       snapshot[`${defaultScope(resource)}:${resource}`] = rows
         .filter((row) => row.length === fields.length)
         .map((row, index) => ({
-          id: `legacy-${resource.replace("/", "-")}-${index + 1}`,
+          id: `legacy-${legacyResource.replace("/", "-")}-${index + 1}`,
           revision: 1,
           values: Object.fromEntries(
             fields.map((field, position) => {

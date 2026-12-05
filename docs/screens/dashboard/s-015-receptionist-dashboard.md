@@ -15,7 +15,7 @@
 
 **Baseline.** Generic clinic overview for every role.
 
-**Current front-desk workflow.** Receptionists use the [Clinic overview](s-013-clinic-overview.md) to review today’s appointments, open a booking, register a patient and check in eligible arrivals. The shared overview applies the selected organization, location and receptionist permissions. The dedicated role-specific view below remains proposed.
+**Current front-desk workflow.** Receptionists use the [Clinic overview](s-013-clinic-overview.md) to review today’s appointments, open a booking, register a pet and check in eligible arrivals. The shared overview applies the selected organization, location and receptionist permissions. The dedicated role-specific view below remains proposed.
 
 ## Business purpose
 
@@ -33,7 +33,7 @@ An expired demo subscription can restrict workspace writes. Route read permissio
 
 Enter from `/dashboard` when the parent route or workflow is available. Use parent navigation or the available recovery action.
 
-Related screens are [Appointment list](../appointment-management/s-018-appointment-list.md), [Patient check-in](../appointment-management/s-027-patient-check-in.md), [Waiting queue](../appointment-management/s-028-waiting-queue.md).
+Related screens are [Appointment list](../appointment-management/s-018-appointment-list.md), [Pet check-in](../appointment-management/s-027-pet-check-in.md), [Waiting queue](../appointment-management/s-028-waiting-queue.md).
 
 ## UI structure
 
@@ -48,7 +48,7 @@ The table describes the target workflow. A current source is identified where ap
 | `dashboard.appointments` | Appointments | Dashboard · appointments | `number`        | Required | Read-only   | Existing value | 4         | Nonnegative count of scoped records                               | Proposed entity | `dashboard.appointments` | Aggregate      | When the authorized state renders |
 | `appointment.time`       | Time         | Appointment · time       | `string`        | Required | Read-only   | Existing value | 09:00     | Require a valid local time and match approved booking rules       | Proposed entity | `appointment.time`       | Appointment    | When the authorized state renders |
 | `appointment.status`     | Status       | Appointment · status     | `string`        | Required | Read-only   | Existing value | Confirmed | Use a supported status transition for persisted lifecycle changes | Proposed entity | `appointment.status`     | Appointment    | When the authorized state renders |
-| `patient.name`           | Pet          | Patient · pet            | `string`        | Required | Read-only   | Existing value | Bruno     | Trim whitespace and require a name or select an existing pet      | Proposed entity | `patient.name`           | Patient        | When the authorized state renders |
+| `pet.name`               | Pet          | Pet · pet                | `string`        | Required | Read-only   | Existing value | Bruno     | Trim whitespace and require a name or select an existing pet      | Proposed entity | `pet.name`               | Pet            | When the authorized state renders |
 
 ## User actions
 

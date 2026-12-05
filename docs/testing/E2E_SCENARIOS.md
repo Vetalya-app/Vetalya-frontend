@@ -6,10 +6,11 @@ Playwright starts a local server on port 3100 in mock mode. Each test receives a
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Demo login and logout               | Reject invalid credentials, accept the fictional account, restore access on reload, and require sign-in again after logout                        |
 | Organization and location selection | Choose the initial scope, preserve the requested route when permitted, and verify later workspace changes display scoped records                  |
-| Patient registration                | Save fictional patient metadata. Assert the query-backed row appears before reload and persists afterward                                         |
+| Pet registration                    | Save fictional pet metadata. Assert the query-backed row appears before reload and persists afterward                                             |
+| Legacy Pets links                   | Follow a `/patients` bookmark or a login link with a legacy destination and verify the guarded flow reaches `/pets` with the saved parameters     |
 | Appointment creation                | Add a confirmed appointment through the directory form                                                                                            |
 | Clinic overview                     | Book today’s appointment, check in from the schedule, verify status and count updates, use filters and summary links, and switch clinic locations |
-| Patient check-in                    | Check in an appointment through its normal action and verify updated status                                                                       |
+| Pet check-in                        | Check in an appointment through its normal action and verify updated status                                                                       |
 | Consultation creation               | Create editable draft metadata and reopen it. Structured consultation workflow remains proposed                                                   |
 | Prescription draft                  | Create metadata, verify the draft label and open an issued fixture read-only. Medication entry and printable clinical documents remain proposed   |
 | Mock prescription finalization      | Deferred. The safe metadata editor cannot issue a prescription                                                                                    |
