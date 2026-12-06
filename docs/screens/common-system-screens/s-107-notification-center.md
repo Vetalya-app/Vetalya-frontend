@@ -96,3 +96,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Visual reference
 
 ![Demo screenshot of Notification center](../visuals/s-107.png)
+
+## View, filters and Pet navigation
+
+The notification directory offers Table and Cards with search, sort and status filters. A notification without a structured Pet reference displays its existing message text.

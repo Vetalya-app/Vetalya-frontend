@@ -6,6 +6,8 @@ const chartSources = new Map([
   ["/calendar", "Back to Calendar"],
   ["/appointments", "Back to Appointments"],
   ["/consultations", "Back to Consultations"],
+  ["/prescriptions", "Back to Prescriptions"],
+  ["/billing", "Back to Billing"],
 ]);
 
 export function parsePetChartReturn(value: string | string[] | undefined) {

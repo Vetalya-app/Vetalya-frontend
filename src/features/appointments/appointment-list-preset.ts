@@ -1,8 +1,4 @@
-import type {
-  ListOptions,
-  RecordPage,
-  ResourceRecord,
-} from "@/contracts/records";
+import type { ResourceRecord } from "@/contracts/records";
 import { resources } from "@/features/records/resource-config";
 import {
   formatAppointmentDate,
@@ -44,12 +40,11 @@ export function describeAppointmentListPreset({
   return from ? `${day} · From ${formatAppointmentTime(from)}` : day;
 }
 
-export function appointmentPresetPage(
+export function scopeAppointmentRecords(
   records: ResourceRecord[],
   preset: AppointmentListPreset,
-  options: ListOptions,
-): RecordPage {
-  const scoped = records.filter(({ values }) => {
+) {
+  return records.filter(({ values }) => {
     if (preset.date === "unscheduled") return !isAppointmentDate(values.date);
     return (
       values.date === preset.date &&
@@ -57,42 +52,4 @@ export function appointmentPresetPage(
         (isAppointmentTime(values.time) && values.time >= preset.from))
     );
   });
-  const statuses = [
-    ...new Set(
-      scoped.flatMap(({ values }) => (values.status ? [values.status] : [])),
-    ),
-  ];
-  const search = options.search?.trim().toLowerCase();
-  const filtered = scoped.filter(
-    ({ values }) =>
-      (!options.status || values.status === options.status) &&
-      (!search ||
-        Object.values(values).some((value) =>
-          value.toLowerCase().includes(search),
-        )),
-  );
-  const sort = options.sort;
-  if (sort) {
-    filtered.sort(
-      (left, right) =>
-        (left.values[sort.field] ?? "").localeCompare(
-          right.values[sort.field] ?? "",
-          "en-IN",
-          { numeric: true },
-        ) * (sort.direction === "asc" ? 1 : -1),
-    );
-  }
-
-  const pageSize = options.pageSize ?? 10;
-  const page = Math.min(
-    options.page ?? 1,
-    Math.max(1, Math.ceil(filtered.length / pageSize)),
-  );
-  return {
-    items: filtered.slice((page - 1) * pageSize, page * pageSize),
-    total: filtered.length,
-    page,
-    pageSize,
-    statuses,
-  };
 }

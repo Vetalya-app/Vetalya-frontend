@@ -102,3 +102,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Visual reference
 
 ![Calendar appointment detail drawer showing the selected pet, date, time, and status](../visuals/s-023.png)
+
+## View, filters and Pet navigation
+
+Use the Pet name link in the detail heading to open the chart with the saved appointment context. Edit appointment and Assign date continue through the existing booking workflow.

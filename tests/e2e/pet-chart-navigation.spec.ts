@@ -54,9 +54,8 @@ test("returns from a Pet chart to the selected calendar day and filters", async 
   await status.selectOption({ label: "Waiting" });
 
   const booking = page.getByRole("button", { name: /Luna/ });
-  await booking.click();
-  const detail = page.getByRole("dialog", { name: "Appointment details" });
-  await detail.getByRole("link", { name: "Open Pet", exact: true }).click();
+  await expect(booking).toBeVisible();
+  await page.getByRole("link", { name: "Luna", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Luna", exact: true }),
   ).toBeVisible();

@@ -8,7 +8,19 @@ import {
   Plus,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import {
+  CollectionFilters,
+  matchesDateRange,
+  matchesFilter,
+  QuickFilter,
+  useViewPreference,
+  withFilter,
+} from "@/components/ui/collection-controls";
+import {
+  appointmentFilterGroups,
+  includeSavedAppointment,
+} from "@/features/appointments/appointment-filters";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   ErrorState,
@@ -17,7 +29,7 @@ import {
 } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/structure";
 import type { RecordValues, ResourceRecord } from "@/contracts/records";
-import { useScheduleFilters } from "@/features/pets/pet-chart-navigation-state";
+import { useScheduleControls } from "@/features/pets/pet-chart-navigation-state";
 import { RecordForm } from "@/features/records/record-form";
 import { useRecordAccess } from "@/features/records/use-records";
 import {
@@ -46,39 +58,30 @@ const views = [
 ] as const;
 const narrowViewport = "(max-width: 760px)";
 
-function subscribeToViewport(callback: () => void) {
-  const viewport = window.matchMedia(narrowViewport);
-  viewport.addEventListener("change", callback);
-  return () => viewport.removeEventListener("change", callback);
-}
-
-function matchesNarrowViewport() {
-  return window.matchMedia(narrowViewport).matches;
-}
-
 type Editor =
   | { kind: "create"; defaults: RecordValues }
   | { kind: "edit"; record: ResourceRecord };
 
 export function CalendarScreen() {
   const params = useSearchParams();
-  const narrow = useSyncExternalStore(
-    subscribeToViewport,
-    matchesNarrowViewport,
-    () => false,
+  const [preferredView, setPreferredView] = useViewPreference<CalendarView>(
+    "calendar",
+    views.map(([option]) => option),
+    "week",
+    "day",
+    narrowViewport,
   );
   const today = appointmentToday();
   const requestedDate = params.get("date") ?? undefined;
   const selectedDate = isAppointmentDate(requestedDate) ? requestedDate : today;
   const requestedView = params.get("view");
   const view =
-    views.find(([value]) => value === requestedView)?.[0] ??
-    (narrow ? "day" : "week");
+    views.find(([value]) => value === requestedView)?.[0] ?? preferredView;
   const days = calendarDays(selectedDate, view);
   const previous = moveCalendar(selectedDate, view, -1);
   const next = moveCalendar(selectedDate, view, 1);
-  const [filters, setFilters] = useScheduleFilters("calendar");
-  const { doctor, status } = filters;
+  const [{ filters, range }, updateControls] = useScheduleControls("calendar");
+  const returnTo = `/calendar?${new URLSearchParams({ date: selectedDate, view })}`;
   const [editor, setEditor] = useState<Editor>();
   const [details, setDetails] = useState<ResourceRecord>();
   const [notice, setNotice] = useState("");
@@ -88,32 +91,23 @@ export function CalendarScreen() {
   if (!access.read) return <RestrictedState />;
 
   const records = appointments.data ?? [];
-  const doctorOptions = [
-    ...new Set(
-      [doctor, ...records.map((record) => record.values.doctor)].filter(
-        Boolean,
-      ),
-    ),
-  ].sort();
-  const statusOptions = [
-    ...new Set(
-      [status, ...records.map((record) => record.values.status)].filter(
-        Boolean,
-      ),
-    ),
-  ].sort();
+  const groups = appointmentFilterGroups(records, filters);
   const appointmentsByDate = new Map<string, ResourceRecord[]>();
   const occupiedHoursByDate = new Map<string, Set<string>>();
   const unscheduled: ResourceRecord[] = [];
   for (const record of records) {
-    if (doctor && record.values.doctor !== doctor) continue;
+    if (!matchesFilter(filters.doctor, record.values.doctor)) continue;
     const date = record.values.date;
     if (isAppointmentDate(date) && record.values.status !== "Cancelled") {
       const hours = occupiedHoursByDate.get(date) ?? new Set<string>();
       hours.add(appointmentHour(record.values.time));
       occupiedHoursByDate.set(date, hours);
     }
-    if (status && record.values.status !== status) continue;
+    if (
+      !matchesFilter(filters.status, record.values.status) ||
+      !matchesDateRange(range, date)
+    )
+      continue;
     if (!isAppointmentDate(date)) {
       unscheduled.push(record);
       continue;
@@ -136,13 +130,23 @@ export function CalendarScreen() {
     if (!isAppointmentDate(date)) return;
     const url = new URL(window.location.href);
     url.searchParams.set("date", date);
-    if (nextView) url.searchParams.set("view", nextView);
+    if (nextView) {
+      setPreferredView(nextView);
+      url.searchParams.set("view", nextView);
+    }
     window.history.replaceState(null, "", url);
   }
 
   function openBooking(date: string, time = "") {
     setNotice("");
-    setEditor({ kind: "create", defaults: { date, time, doctor } });
+    setEditor({
+      kind: "create",
+      defaults: {
+        date,
+        time,
+        doctor: filters.doctor?.length === 1 ? (filters.doctor[0] ?? "") : "",
+      },
+    });
   }
 
   function appointmentSaved(record: ResourceRecord) {
@@ -150,9 +154,11 @@ export function CalendarScreen() {
     const { date, time } = record.values;
     if (isAppointmentDate(date)) {
       changePeriod(date);
-      setFilters({
-        doctor: doctor === record.values.doctor ? doctor : "",
-        status: status === record.values.status ? status : "",
+      updateControls({
+        filters: includeSavedAppointment(filters, record),
+        ...(matchesDateRange(range, date)
+          ? {}
+          : { range: { from: "", to: "" } }),
       });
       setNotice(
         `Appointment saved for ${formatAppointmentDate(date)}${time ? ` at ${formatAppointmentTime(time)}` : ""}.`,
@@ -221,6 +227,7 @@ export function CalendarScreen() {
             </label>
           </div>
           <div className={styles.views} role="group" aria-label="Calendar view">
+            <span className={styles.viewLabel}>View</span>
             {views.map(([value, label]) => (
               <button
                 type="button"
@@ -253,34 +260,36 @@ export function CalendarScreen() {
             )}
           </div>
           <div className={styles.filters}>
-            <label className={styles.control}>
-              <span>Veterinarian</span>
-              <select
-                value={doctor}
-                onChange={(event) =>
-                  setFilters({ ...filters, doctor: event.target.value })
-                }
-              >
-                <option value="">All veterinarians</option>
-                {doctorOptions.map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </label>
-            <label className={styles.control}>
-              <span>Status</span>
-              <select
-                value={status}
-                onChange={(event) =>
-                  setFilters({ ...filters, status: event.target.value })
-                }
-              >
-                <option value="">All statuses</option>
-                {statusOptions.map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </label>
+            {groups.map((group) => (
+              <label key={group.name} className={styles.control}>
+                <span>{group.label}</span>
+                <QuickFilter
+                  name={group.label}
+                  allLabel={
+                    group.name === "doctor"
+                      ? "All veterinarians"
+                      : "All statuses"
+                  }
+                  options={group.options}
+                  selected={filters[group.name]}
+                  onChange={(values) =>
+                    updateControls({
+                      filters: withFilter(filters, group.name, values),
+                    })
+                  }
+                />
+              </label>
+            ))}
+            <CollectionFilters
+              groups={groups}
+              values={filters}
+              range={range}
+              onRange={(next) => updateControls({ range: next })}
+              onChange={(next) => updateControls({ filters: next })}
+              onClear={() =>
+                updateControls({ filters: {}, range: { from: "", to: "" } })
+              }
+            />
           </div>
         </div>
         <p className={styles.timezone}>
@@ -306,6 +315,7 @@ export function CalendarScreen() {
             today={today}
             appointmentsByDate={appointmentsByDate}
             occupiedHoursByDate={occupiedHoursByDate}
+            returnTo={returnTo}
             onOpen={setDetails}
             onDay={(date) => changePeriod(date, "day")}
             onBook={access.create ? openBooking : undefined}
@@ -329,6 +339,7 @@ export function CalendarScreen() {
               <AppointmentCard
                 record={record}
                 key={record.id}
+                returnTo={returnTo}
                 onOpen={setDetails}
               />
             ))}
@@ -339,7 +350,7 @@ export function CalendarScreen() {
       {details && (
         <AppointmentDetails
           record={details}
-          returnTo={`/calendar?${new URLSearchParams({ date: selectedDate, view })}`}
+          returnTo={returnTo}
           onClose={() => setDetails(undefined)}
           onEdit={
             access.update
@@ -355,6 +366,7 @@ export function CalendarScreen() {
       {editor && (
         <RecordForm
           resource="appointments"
+          returnTo={returnTo}
           record={editor.kind === "edit" ? editor.record : undefined}
           defaults={editor.kind === "create" ? editor.defaults : undefined}
           onSaved={appointmentSaved}

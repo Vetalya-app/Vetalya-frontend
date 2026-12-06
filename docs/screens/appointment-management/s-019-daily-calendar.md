@@ -85,3 +85,7 @@ Use labeled controls, visible focus, text status and a discernible current-day s
 ![Daily calendar agenda showing a saved booking](../visuals/s-019.png)
 
 ![Single-day calendar agenda and booking controls on a phone](../visuals/s-019-mobile.png)
+
+## View, filters and Pet navigation
+
+The calendar View control provides Day, Week and Month and retains the selected layout. **Filters** supports date range and multiple veterinarians or statuses. Click the Pet name to open its chart or choose **Details** to review the appointment. Back to Calendar restores the selected date, view and filters.

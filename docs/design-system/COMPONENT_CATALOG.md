@@ -83,3 +83,23 @@ These interfaces are illustrative and subject to workflow approval. Create a sha
 | DocumentPreview  | Document revision, draft or issued state, metadata, safe print action and optional release history. | Apply the draft warning to preview and print. Use the selected finalized revision when preparing an authorized release. |
 
 See [responsive guidance](RESPONSIVE_GUIDELINES.md) and [accessibility guidelines](ACCESSIBILITY_GUIDELINES.md) before introducing a new variant.
+
+## Collection views and filters
+
+Use the shared collection toolbar for **Search**, **View**, **Sort** and **Filters**. Directory views share the same records and actions. The filter dialog exposes multiple selections, a matching count, individual removals and **Clear filters**. Search and filters belong to the active workspace. Only presentation choices are saved as view preferences.
+
+| Screen                                                       | Views               | Filters                                      |
+| ------------------------------------------------------------ | ------------------- | -------------------------------------------- |
+| Doctors & staff                                              | Table, Cards        | Role, specialty, status                      |
+| Pets                                                         | Table, Cards        | Species, status                              |
+| Today’s schedule                                             | List, Cards         | Veterinarian, status                         |
+| Appointments                                                 | List, Cards, Agenda | Veterinarian, status, date range             |
+| Calendar                                                     | Day, Week, Month    | Veterinarian, status, date range             |
+| Consultations and prescriptions                              | Table, Cards        | Veterinarian, status, recorded date range    |
+| Pet history                                                  | Timeline, List      | Record type, status, date range              |
+| Billing                                                      | Table, Cards        | Status, recorded date range                  |
+| Availability                                                 | Table, Cards        | Veterinarian, weekday, status                |
+| Services, notifications, verification and subscription plans | Table, Cards        | Status                                       |
+| Platform directories                                         | Table, Cards        | Status, plus plan or council where available |
+
+The Pet name itself is the chart link in record rows, cards and appointment details when a verified ID and Pet read access are present. Keep the separate record action keyboard-accessible. Calendar time navigation, booking slots and existing permission checks apply in every view.

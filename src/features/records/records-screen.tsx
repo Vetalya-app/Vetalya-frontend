@@ -4,6 +4,12 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState, type ReactNode } from "react";
 import { SearchInput, FilterBar, Pagination } from "@/components/ui/data-table";
+import {
+  CollectionFilters,
+  QuickFilter,
+  useViewPreference,
+  withFilter,
+} from "@/components/ui/collection-controls";
 import { ConfirmationDialog, DetailDrawer } from "@/components/ui/dialog";
 import {
   EmptyState,
@@ -11,33 +17,37 @@ import {
   LoadingSkeleton,
   RestrictedState,
 } from "@/components/ui/feedback";
-import { PageHeader, Panel, StatusBadge } from "@/components/ui/structure";
+import { PageHeader, Panel } from "@/components/ui/structure";
 import { prescriptionDraftFields } from "@/contracts/pet-chart";
-import type {
-  ListOptions,
-  ResourceId,
-  ResourceRecord,
-} from "@/contracts/records";
+import type { ResourceId, ResourceRecord } from "@/contracts/records";
+import { isAppointmentDate } from "@/lib/formatting/appointment-date";
 import {
-  formatAppointmentDate,
-  formatAppointmentTime,
-  isAppointmentDate,
-} from "@/lib/formatting/appointment-date";
-import {
-  appointmentPresetPage,
+  scopeAppointmentRecords,
   describeAppointmentListPreset,
   type AppointmentListPreset,
 } from "@/features/appointments/appointment-list-preset";
 import { appointmentStatusWrite } from "@/features/appointments/appointment-status";
-import { useAppointments } from "@/features/appointments/use-appointments";
-import { petChartLink } from "@/features/pets/pet-chart-navigation";
 import { useDirectoryControls } from "@/features/pets/pet-chart-navigation-state";
 import { RecordForm } from "./record-form";
 import { canCancelAppointment, canCheckIn, isLocked } from "./record-rules";
-import { RecordTable } from "./record-table";
+import {
+  appointmentViews,
+  directoryViews,
+  RecordTable,
+  type RecordView,
+} from "./record-table";
+import {
+  directoryDateField,
+  directoryFields,
+  directoryFilterGroups,
+  directoryResults,
+  emptyRange,
+} from "./directory-results";
+import { RecordFieldValue } from "./record-field";
+import styles from "./record-views.module.css";
 import { resources } from "./resource-config";
 import { useWorkspace } from "@/providers/workspace-provider";
-import { useRecordAccess, useRecords, useWriteRecord } from "./use-records";
+import { useAllRecords, useRecordAccess, useWriteRecord } from "./use-records";
 
 type Editor = { kind: "create" } | { kind: "open"; record: ResourceRecord };
 
@@ -45,6 +55,8 @@ export function RecordsScreen({
   resource,
   title,
   description,
+  panelTitle,
+  recordActions,
   children,
   appointmentPreset,
   returnTo,
@@ -52,67 +64,71 @@ export function RecordsScreen({
   resource: ResourceId;
   title?: string;
   description?: string;
+  panelTitle?: string;
+  recordActions?: (record: ResourceRecord) => ReactNode;
   children?: ReactNode;
   appointmentPreset?: AppointmentListPreset;
   returnTo?: string;
 }) {
   const config = resources[resource];
   const { isMock } = useWorkspace();
-  const linkableResource =
-    resource === "appointments" || resource === "consultations";
-  const [{ search, status, page, sort }, updateControls] = useDirectoryControls(
-    resource === "pets" || linkableResource
-      ? (returnTo ?? `/${resource}`)
-      : undefined,
-    {
+  const isAppointment = resource === "appointments";
+  const source = returnTo ?? `/${resource}`;
+  const [{ search, filters, range, page, sort }, updateControls] =
+    useDirectoryControls(source, {
       search: "",
-      status: appointmentPreset?.status ?? "",
+      filters: appointmentPreset?.status
+        ? { status: [appointmentPreset.status] }
+        : {},
+      range: emptyRange,
       page: 1,
       sort: appointmentPreset ? { field: "time", direction: "asc" } : undefined,
-    },
+    });
+  const views = isAppointment ? appointmentViews : directoryViews;
+  const [view, setView] = useViewPreference<RecordView>(
+    resource,
+    views,
+    "table",
+    isAppointment ? "agenda" : "cards",
   );
   const [editor, setEditor] = useState<Editor>();
   const [notice, setNotice] = useState("");
   const [cancelling, setCancelling] = useState<ResourceRecord>();
   const access = useRecordAccess(resource);
-  const petAccess = useRecordAccess("pets");
-  const options: ListOptions = {
-    search: useDeferredValue(search),
-    status,
-    page,
-    sort,
-    pageSize: 10,
-  };
-  const directory = useRecords(resource, options, !appointmentPreset);
-  const scopedAppointments = useAppointments(!!appointmentPreset);
-  const result = appointmentPreset ? scopedAppointments : directory;
-  const data = appointmentPreset
-    ? appointmentPresetPage(
-        scopedAppointments.data ?? [],
-        appointmentPreset,
-        options,
-      )
-    : directory.data;
+  const searchTerm = useDeferredValue(search);
+  const result = useAllRecords(resource);
   const transition = useWriteRecord(resource);
 
   if (!access.read) return <RestrictedState />;
+  const records = result.data ?? [];
+  const scoped = appointmentPreset
+    ? scopeAppointmentRecords(records, appointmentPreset)
+    : records;
+  const groups = directoryFilterGroups(resource, scoped, filters);
+  const statusFilter = groups.find(({ name }) => name === "status");
+  const fields = directoryFields(resource);
+  const data = directoryResults(scoped, resource, {
+    search: searchTerm,
+    filters,
+    range,
+    page,
+    sort,
+  });
+  const active = !!(
+    search ||
+    range.from ||
+    range.to ||
+    Object.values(filters).some(({ length }) => length)
+  );
   const editing = editor?.kind === "open" ? editor.record : undefined;
   const canEdit =
     editing && access.update && !isLocked(resource, editing.values);
-  const canOpen = resource !== "admin/audit";
+  const canOpen =
+    resource !== "admin/audit" && resource !== "subscription-plans";
   const heading = title ?? config.title;
-  const editPetHref = editing && linkedPetHref(editing);
-
-  function linkedPetHref(record: ResourceRecord) {
-    if (!linkableResource || !petAccess.read) return;
-    return petChartLink(
-      record.values.petId,
-      returnTo ?? `/${resource}`,
-      resource === "appointments"
-        ? { appointmentId: record.id }
-        : { consultationId: record.id },
-    );
-  }
+  const dates = directoryDateField(resource) ? range : undefined;
+  const clearFilters = () =>
+    updateControls({ filters: {}, range: emptyRange, page: 1 });
 
   function changeAppointmentStatus(
     record: ResourceRecord,
@@ -157,7 +173,8 @@ export function RecordsScreen({
       {transition.error && <ErrorState error={transition.error} />}
       <Panel
         title={
-          resource === "verification" ? "Submissions" : `${heading} records`
+          panelTitle ??
+          (resource === "verification" ? "Submissions" : `${heading} records`)
         }
         action={
           appointmentPreset && (
@@ -175,26 +192,77 @@ export function RecordsScreen({
             value={search}
             onChange={(value) => updateControls({ search: value, page: 1 })}
           />
-          {config.fields.some(({ name }) => name === "status") && (
+          <label className={styles.toolbarControl}>
+            <span>View</span>
             <select
-              aria-label="Filter status"
-              value={status}
-              onChange={(event) =>
-                updateControls({ status: event.target.value, page: 1 })
-              }
+              value={view}
+              onChange={(event) => {
+                const next = views.find(
+                  (option) => option === event.target.value,
+                );
+                if (next) setView(next);
+              }}
             >
-              <option value="">All statuses</option>
-              {[
-                ...new Set([
-                  ...(data?.statuses ?? []),
-                  ...(status ? [status] : []),
-                ]),
-              ].map((value) => (
-                <option key={value}>{value}</option>
-              ))}
+              <option value="table">{isAppointment ? "List" : "Table"}</option>
+              <option value="cards">Cards</option>
+              {isAppointment && <option value="agenda">Agenda</option>}
             </select>
+          </label>
+          <label className={styles.toolbarControl}>
+            <span>Sort</span>
+            <select
+              value={sort ? `${sort.field}:${sort.direction}` : ""}
+              onChange={(event) => {
+                const [field, direction] = event.target.value.split(":");
+                updateControls({
+                  sort:
+                    field && (direction === "asc" || direction === "desc")
+                      ? { field, direction }
+                      : undefined,
+                  page: 1,
+                });
+              }}
+            >
+              <option value="">Default order</option>
+              {fields.flatMap(({ name, label }) => [
+                <option key={`${name}:asc`} value={`${name}:asc`}>
+                  {label} ascending
+                </option>,
+                <option key={`${name}:desc`} value={`${name}:desc`}>
+                  {label} descending
+                </option>,
+              ])}
+            </select>
+          </label>
+          {statusFilter && (
+            <QuickFilter
+              name="Filter status"
+              allLabel="All statuses"
+              options={statusFilter.options}
+              selected={filters.status}
+              onChange={(status) =>
+                updateControls({
+                  filters: withFilter(filters, "status", status),
+                  page: 1,
+                })
+              }
+            />
           )}
+          <CollectionFilters
+            groups={groups}
+            values={filters}
+            onChange={(next) => updateControls({ filters: next, page: 1 })}
+            range={dates}
+            onRange={(next) => updateControls({ range: next, page: 1 })}
+            onClear={clearFilters}
+          />
         </FilterBar>
+        {result.isSuccess && (
+          <p className={styles.resultCount} role="status">
+            {data.total}{" "}
+            {data.total === 1 ? "matching record" : "matching records"}
+          </p>
+        )}
         {result.isPending ? (
           <LoadingSkeleton />
         ) : result.error ? (
@@ -202,17 +270,36 @@ export function RecordsScreen({
             error={result.error}
             retry={() => void result.refetch()}
           />
-        ) : !data || data.items.length === 0 ? (
-          <EmptyState>
-            {search || status || appointmentPreset
-              ? "Try a different search or filter."
-              : "Records will appear here as they are added."}
-          </EmptyState>
+        ) : data.items.length === 0 ? (
+          <>
+            <EmptyState>
+              {active || appointmentPreset
+                ? "Try a different search or filter."
+                : "Records will appear here as they are added."}
+            </EmptyState>
+            {active && (
+              <button
+                type="button"
+                onClick={() =>
+                  updateControls({
+                    search: "",
+                    filters: {},
+                    range: emptyRange,
+                    page: 1,
+                  })
+                }
+              >
+                Reset search and filters
+              </button>
+            )}
+          </>
         ) : (
           <>
             <RecordTable
               resource={resource}
               records={data.items}
+              returnTo={source}
+              view={view}
               sort={sort}
               onSort={(field) =>
                 updateControls({
@@ -232,44 +319,32 @@ export function RecordsScreen({
                   : undefined
               }
               actions={
-                linkableResource
-                  ? (record) => {
-                      const petHref = linkedPetHref(record);
-                      const canUpdateAppointment =
-                        resource === "appointments" && access.update;
-                      return (
-                        <>
-                          {petHref && (
-                            <Link className="text-button" href={petHref}>
-                              Open Pet
-                            </Link>
-                          )}
-                          {canUpdateAppointment &&
-                            canCheckIn(record.values.status) && (
-                              <button
-                                type="button"
-                                disabled={transition.isPending}
-                                onClick={() =>
-                                  changeAppointmentStatus(record, "Checked in")
-                                }
-                              >
-                                Check in
-                              </button>
-                            )}
-                          {canUpdateAppointment &&
-                            canCancelAppointment(record.values.status) && (
-                              <button
-                                type="button"
-                                disabled={transition.isPending}
-                                onClick={() => setCancelling(record)}
-                              >
-                                Cancel appointment
-                              </button>
-                            )}
-                        </>
-                      );
-                    }
-                  : undefined
+                isAppointment && access.update
+                  ? (record) => (
+                      <>
+                        {canCheckIn(record.values.status) && (
+                          <button
+                            type="button"
+                            disabled={transition.isPending}
+                            onClick={() =>
+                              changeAppointmentStatus(record, "Checked in")
+                            }
+                          >
+                            Check in
+                          </button>
+                        )}
+                        {canCancelAppointment(record.values.status) && (
+                          <button
+                            type="button"
+                            disabled={transition.isPending}
+                            onClick={() => setCancelling(record)}
+                          >
+                            Cancel appointment
+                          </button>
+                        )}
+                      </>
+                    )
+                  : recordActions
               }
             />
             <Pagination
@@ -302,9 +377,7 @@ export function RecordsScreen({
               ? { date: appointmentPreset.date }
               : undefined
           }
-          contextLink={
-            editPetHref ? { href: editPetHref, label: "Open Pet" } : undefined
-          }
+          returnTo={source}
           onClose={() => setEditor(undefined)}
           onSaved={() => {
             setEditor(undefined);
@@ -319,30 +392,19 @@ export function RecordsScreen({
           onClose={() => setEditor(undefined)}
         >
           <dl className="details">
-            {config.fields.map(({ name, label }) => {
-              const value = editing.values[name] ?? "";
-              let display = value || "—";
-              if (resource === "appointments") {
-                if (name === "date")
-                  display = isAppointmentDate(value)
-                    ? formatAppointmentDate(value)
-                    : "Date not assigned";
-                if (name === "time" && value)
-                  display = formatAppointmentTime(value);
-              }
-              return (
-                <div key={name}>
-                  <dt>{label}</dt>
-                  <dd>
-                    {name === "status" ? (
-                      <StatusBadge value={value} />
-                    ) : (
-                      display
-                    )}
-                  </dd>
-                </div>
-              );
-            })}
+            {fields.map((field) => (
+              <div key={field.name}>
+                <dt>{field.label}</dt>
+                <dd>
+                  <RecordFieldValue
+                    resource={resource}
+                    field={field}
+                    record={editing}
+                    returnTo={source}
+                  />
+                </dd>
+              </div>
+            ))}
             {resource === "prescriptions" &&
               prescriptionDraftFields.map(({ name, label }) =>
                 editing.values[name] ? (
@@ -353,13 +415,6 @@ export function RecordsScreen({
                 ) : null,
               )}
           </dl>
-          {editPetHref && (
-            <div className="actions">
-              <Link className="text-button" href={editPetHref}>
-                Open Pet
-              </Link>
-            </div>
-          )}
           {resource === "prescriptions" &&
             editing.values.status === "Draft" && (
               <p className="banner">DRAFT — NOT VALID FOR DISPENSING</p>

@@ -14,6 +14,10 @@ The workspace uses the Pets directory at `/pets`, with `/patients` available as 
 
 The chart at `/pets/[petId]` shows a Pet overview, searchable visit history and prescription metadata. It uses verified Pet references and the active workspace. The mock workflow supports linked bookings and consultation and prescription drafts with the same record services as the directories. The HTTP preview keeps its current endpoints and can display explicit related references supplied with records. Later phases depend on approved contracts and resource permissions. [Pet chart workflow](workflows/PET_CHART.md) · [Pet chart data contract](api/REQUEST_RESPONSE_CONTRACTS.md#pet-chart-data)
 
+## Record browsing
+
+Verified Pet names open the chart directly from workspace rows, cards and record details. View preferences persist per page. Search, filters and source navigation stay scoped to the active workspace. The directory and calendar layouts share their existing record services. [Views and filters](design-system/COMPONENT_CATALOG.md#collection-views-and-filters)
+
 ## Phase checkpoints
 
 | Phase                         | Key files and delivered requirements                                                                                                                                                                                                                                           | Verification and remaining work                                                                                                                                                                                                                                                                       |
@@ -42,8 +46,8 @@ Resolve the open decisions for pet identity, booking capacity and walk-in schedu
 
 - A clean lockfile install, formatting, ESLint, strict TypeScript and the production build passed on Node 22.23.5. The build includes dynamic sign-in, workspace selection and Pet chart routes.
 - All 35 unit and integration tests passed across nine files. Coverage includes scoped reads and writes, linked record validation, permission behavior, migration and the HTTP transport.
-- All 35 Playwright scenarios passed against the production build. Eight Pet chart scenarios cover visit-linked and standalone drafts, chart bookmarks, scoped history, mobile read-only access and follow-up booking.
+- All 38 Playwright scenarios passed against the production build. The suite covers direct Pet links, view and filter restoration, matching counts across pages, phone layouts, tenant isolation and the existing chart and booking flows.
 - Representative pages passed keyboard, focus restoration, and reflow checks at desktop, tablet, and mobile sizes. The screen index includes current browser captures for sign-in, workspace selection, logout, calendar booking, and desktop and mobile dashboard layouts.
 - The proposed OpenAPI file parses with 11 operations and resolvable internal references. The real API contract remains subject to approval.
 - Production npm dependency audit reported zero advisories after updating Zod and overriding the PostCSS dependency resolved within Next.js. Next.js remains on the existing 15.5.29 version.
-- The mock preview at `http://localhost:3000` passed chart sign-in continuation and prescription history checks. The Prism HTTP preview on port 3001 passed checks for the legacy redirect, chart identity and time-only appointments.
+- The mock preview at `http://localhost:3000` passed staff layout and direct schedule-to-chart checks. The Prism HTTP preview on port 3001 passed staff filtering, Cards, the legacy redirect, chart identity and time-only appointments.

@@ -1,0 +1,66 @@
+.filtersButton,
+.activeFilters,
+.chip,
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.activeFilters {
+  flex-wrap: wrap;
+}
+
+.chip {
+  max-width: 100%;
+  min-height: 2.5rem;
+  background: var(--pale-teal);
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.groups fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+}
+
+.groups legend {
+  font-weight: 650;
+  color: var(--brand-navy);
+}
+
+.choice {
+  min-height: 2.5rem;
+  overflow-wrap: anywhere;
+}
+
+.choice input {
+  flex: none;
+  width: 1.1rem;
+  min-height: 0;
+  height: 1.1rem;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+.dates label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.dates input {
+  width: 100%;
+  min-width: 0;
+}

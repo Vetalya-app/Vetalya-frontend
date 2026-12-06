@@ -1,10 +1,19 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Clock3 } from "lucide-react";
+import { CalendarDays, Clock3 } from "lucide-react";
 import type { ReactNode } from "react";
+import {
+  CollectionFilters,
+  matchesFilter,
+  QuickFilter,
+  useViewPreference,
+  withFilter,
+} from "@/components/ui/collection-controls";
 import { EmptyState } from "@/components/ui/feedback";
 import { StatusBadge } from "@/components/ui/structure";
 import type { ResourceRecord } from "@/contracts/records";
-import type { ScheduleFilters } from "@/features/pets/pet-chart-navigation-state";
+import { appointmentFilterGroups } from "@/features/appointments/appointment-filters";
+import type { ScheduleControls } from "@/features/pets/pet-chart-navigation-state";
+import { PetName } from "@/features/pets/pet-name";
 import { canCheckIn } from "@/features/records/record-rules";
 import {
   appointmentTimeZone,
@@ -15,10 +24,9 @@ import styles from "./dashboard.module.css";
 export function TodaySchedule({
   today,
   records,
-  filters,
-  onFilters,
+  controls,
+  onControls,
   onOpen,
-  petHref,
   onCheckIn,
   pendingId,
   feedback,
@@ -26,32 +34,50 @@ export function TodaySchedule({
 }: {
   today: string;
   records: ResourceRecord[];
-  filters: ScheduleFilters;
-  onFilters: (filters: ScheduleFilters) => void;
+  controls: ScheduleControls;
+  onControls: (controls: Partial<ScheduleControls>) => void;
   onOpen: (record: ResourceRecord) => void;
-  petHref?: (record: ResourceRecord) => string | undefined;
   onCheckIn?: (record: ResourceRecord) => void;
   pendingId?: string;
   feedback?: ReactNode;
   isReady: boolean;
 }) {
-  const doctors = choices(
-    records.map((record) => record.values.doctor),
-    filters.doctor,
+  const [view, setView] = useViewPreference(
+    "dashboard-schedule",
+    ["list", "cards"] as const,
+    "list",
+    "cards",
+    "(max-width: 620px)",
   );
-  const statuses = choices(
-    records.map((record) => record.values.status),
-    filters.status,
-  );
+  const { filters, search, sort } = controls;
+  const groups = appointmentFilterGroups(records, filters);
+  const searchTerm = search.trim().toLocaleLowerCase("en-IN");
   const visible = records.filter(
     ({ values }) =>
-      (!filters.doctor || values.doctor === filters.doctor) &&
-      (!filters.status || values.status === filters.status),
+      matchesFilter(filters.doctor, values.doctor) &&
+      matchesFilter(filters.status, values.status) &&
+      (!searchTerm ||
+        [values.pet, values.doctor, values.service].some((value) =>
+          value?.toLocaleLowerCase("en-IN").includes(searchTerm),
+        )),
   );
-  const filtered = !!(filters.doctor || filters.status);
+  if (sort === "latest") visible.reverse();
+  if (sort === "pet")
+    visible.sort((left, right) =>
+      (left.values.pet ?? "").localeCompare(right.values.pet ?? "", "en-IN"),
+    );
+  const filtered = !!(
+    searchTerm ||
+    filters.doctor?.length ||
+    filters.status?.length
+  );
 
   return (
-    <section className={styles.schedule} aria-labelledby="today-schedule">
+    <section
+      className={styles.schedule}
+      data-view={view}
+      aria-labelledby="today-schedule"
+    >
       <div className={styles.scheduleHeader}>
         <div>
           <h2 id="today-schedule">Today’s schedule</h2>
@@ -71,43 +97,72 @@ export function TodaySchedule({
       {isReady && (
         <div className={styles.filters}>
           <label>
-            <span>Veterinarian</span>
+            <span>Search schedule</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => onControls({ search: event.target.value })}
+            />
+          </label>
+          <label>
+            <span>View</span>
             <select
-              value={filters.doctor}
+              value={view}
               onChange={(event) =>
-                onFilters({ ...filters, doctor: event.target.value })
+                setView(event.target.value === "cards" ? "cards" : "list")
               }
             >
-              <option value="">All veterinarians</option>
-              {doctors.map((doctor) => (
-                <option key={doctor}>{doctor}</option>
-              ))}
+              <option value="list">List</option>
+              <option value="cards">Cards</option>
             </select>
           </label>
           <label>
-            <span>Status</span>
+            <span>Sort</span>
             <select
-              value={filters.status}
-              onChange={(event) =>
-                onFilters({ ...filters, status: event.target.value })
-              }
+              value={sort}
+              onChange={(event) => {
+                const value = event.target.value;
+                onControls({
+                  sort: value === "latest" || value === "pet" ? value : "time",
+                });
+              }}
             >
-              <option value="">All statuses</option>
-              {statuses.map((status) => (
-                <option key={status}>{status}</option>
-              ))}
+              <option value="time">Earliest first</option>
+              <option value="latest">Latest first</option>
+              <option value="pet">Pet name</option>
             </select>
           </label>
-          {filtered && (
-            <button
-              type="button"
-              className={styles.clearFilters}
-              onClick={() => onFilters({ doctor: "", status: "" })}
-            >
-              Clear filters
-            </button>
-          )}
+          {groups.map((group) => (
+            <label key={group.name}>
+              <span>{group.label}</span>
+              <QuickFilter
+                name={group.label}
+                allLabel={
+                  group.name === "doctor" ? "All veterinarians" : "All statuses"
+                }
+                options={group.options}
+                selected={filters[group.name]}
+                onChange={(values) =>
+                  onControls({
+                    filters: withFilter(filters, group.name, values),
+                  })
+                }
+              />
+            </label>
+          ))}
+          <CollectionFilters
+            groups={groups}
+            values={filters}
+            onChange={(next) => onControls({ filters: next })}
+            onClear={() => onControls({ filters: {}, search: "" })}
+          />
         </div>
+      )}
+      {isReady && (
+        <p className={styles.resultCount}>
+          {visible.length} matching{" "}
+          {visible.length === 1 ? "appointment" : "appointments"}
+        </p>
       )}
       {feedback && <div className={styles.scheduleFeedback}>{feedback}</div>}
       {isReady &&
@@ -130,31 +185,27 @@ export function TodaySchedule({
                   doctor,
                   status,
                 } = record.values;
-                const href = petHref?.(record);
                 return (
                   <li className={styles.appointment} key={record.id}>
                     <span className={styles.time}>
                       {time ? formatAppointmentTime(time) : "Time unspecified"}
                     </span>
                     <div className={styles.petEntry}>
+                      <PetName
+                        name={pet}
+                        petId={record.values.petId}
+                        returnTo="/dashboard"
+                        appointmentId={record.id}
+                        className={styles.pet}
+                      />
                       <button
                         type="button"
                         aria-label={`Open appointment: ${pet}`}
-                        className={styles.pet}
+                        className={styles.detailsButton}
                         onClick={() => onOpen(record)}
                       >
-                        <span>{pet}</span>
-                        <ChevronRight size={15} aria-hidden="true" />
+                        Details
                       </button>
-                      {href && (
-                        <Link
-                          className={styles.petChartLink}
-                          href={href}
-                          aria-label={`Open Pet: ${pet}`}
-                        >
-                          Open Pet
-                        </Link>
-                      )}
                     </div>
                     <span className={styles.doctor}>
                       {doctor || "Veterinarian unassigned"}
@@ -195,12 +246,4 @@ export function TodaySchedule({
         ))}
     </section>
   );
-}
-
-function choices(values: (string | undefined)[], current: string) {
-  return [
-    ...new Set(
-      [...values, current].filter((value): value is string => !!value),
-    ),
-  ].sort((first, second) => first.localeCompare(second, "en-IN"));
 }

@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { DetailDrawer } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/structure";
 import type { ResourceRecord } from "@/contracts/records";
-import { petChartLink } from "@/features/pets/pet-chart-navigation";
-import { useRecordAccess } from "@/features/records/use-records";
+import { PetName } from "@/features/pets/pet-name";
 import {
   appointmentTimeZone,
   formatAppointmentDate,
@@ -33,16 +31,17 @@ export function AppointmentDetails({
     status,
   } = record.values;
   const scheduled = isAppointmentDate(date);
-  const petAccess = useRecordAccess("pets");
-  const petHref =
-    petAccess.read &&
-    returnTo &&
-    petChartLink(record.values.petId, returnTo, { appointmentId: record.id });
-
   return (
     <DetailDrawer title="Appointment details" onClose={onClose}>
       <div className={styles.detailHeader}>
-        <h3>{pet}</h3>
+        <h3>
+          <PetName
+            name={pet}
+            petId={record.values.petId}
+            returnTo={returnTo}
+            appointmentId={record.id}
+          />
+        </h3>
         {status && <StatusBadge value={status} />}
       </div>
       <dl className="details">
@@ -71,18 +70,11 @@ export function AppointmentDetails({
           <dd>{appointmentTimeZone}</dd>
         </div>
       </dl>
-      {(petHref || onEdit) && (
+      {onEdit && (
         <div className="actions">
-          {petHref && (
-            <Link className="text-button" href={petHref}>
-              Open Pet
-            </Link>
-          )}
-          {onEdit && (
-            <button type="button" className="primary" onClick={onEdit}>
-              {scheduled ? "Edit appointment" : "Assign date"}
-            </button>
-          )}
+          <button type="button" className="primary" onClick={onEdit}>
+            {scheduled ? "Edit appointment" : "Assign date"}
+          </button>
         </div>
       )}
     </DetailDrawer>

@@ -10,7 +10,7 @@ import {
   Plus,
   Stethoscope,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { PermissionGuard } from "@/components/layout/guards";
 import {
   EmptyState,
@@ -21,8 +21,9 @@ import type { ResourceRecord } from "@/contracts/records";
 import { appointmentStatusWrite } from "@/features/appointments/appointment-status";
 import { useAppointments } from "@/features/appointments/use-appointments";
 import { AppointmentDetails } from "@/features/calendar/appointment-details";
-import { petChartLink } from "@/features/pets/pet-chart-navigation";
-import { useScheduleFilters } from "@/features/pets/pet-chart-navigation-state";
+import { PetName } from "@/features/pets/pet-name";
+import { includeSavedAppointment } from "@/features/appointments/appointment-filters";
+import { useScheduleControls } from "@/features/pets/pet-chart-navigation-state";
 import { RecordForm } from "@/features/records/record-form";
 import { canCheckIn } from "@/features/records/record-rules";
 import {
@@ -117,10 +118,10 @@ function ClinicOverview() {
   const [editor, setEditor] = useState<Editor>();
   const [details, setDetails] = useState<ResourceRecord>();
   const [notice, setNotice] = useState<{
-    message: string;
+    message: ReactNode;
     destination?: { href: string; label: string };
   }>();
-  const [filters, setFilters] = useScheduleFilters("dashboard");
+  const [scheduleControls, updateSchedule] = useScheduleControls("dashboard");
   const bookingAccess = useRecordAccess("appointments");
   const petAccess = useRecordAccess("pets");
   const consultationAccess = useRecordAccess("consultations");
@@ -157,7 +158,17 @@ function ClinicOverview() {
     transition.mutate(appointmentStatusWrite(record, "Checked in"), {
       onSuccess: () =>
         setNotice({
-          message: `${record.values.pet || "Pet"} checked in.`,
+          message: (
+            <>
+              <PetName
+                name={record.values.pet || "Pet"}
+                petId={record.values.petId}
+                returnTo="/dashboard"
+                appointmentId={record.id}
+              />{" "}
+              checked in.
+            </>
+          ),
         }),
     });
   }
@@ -165,11 +176,11 @@ function ClinicOverview() {
   function recordSaved(record: ResourceRecord) {
     setEditor(undefined);
     if (editor?.resource === "appointments") {
-      const { date, time, doctor, status } = record.values;
+      const { date, time } = record.values;
       if (date === today)
-        setFilters({
-          doctor: filters.doctor === doctor ? filters.doctor : "",
-          status: filters.status === status ? filters.status : "",
+        updateSchedule({
+          filters: includeSavedAppointment(scheduleControls.filters, record),
+          search: "",
         });
       setNotice(
         isAppointmentDate(date)
@@ -187,7 +198,16 @@ function ClinicOverview() {
       );
     } else if (editor?.resource === "pets") {
       setNotice({
-        message: `${record.values.pet || "Pet"} registered.`,
+        message: (
+          <>
+            <PetName
+              name={record.values.pet || "Pet"}
+              petId={record.id}
+              returnTo="/dashboard"
+            />{" "}
+            registered.
+          </>
+        ),
         destination: { href: "/pets", label: "View Pets" },
       });
     } else {
@@ -256,17 +276,9 @@ function ClinicOverview() {
           <TodaySchedule
             today={today}
             records={scheduledToday}
-            filters={filters}
-            onFilters={setFilters}
+            controls={scheduleControls}
+            onControls={updateSchedule}
             onOpen={setDetails}
-            petHref={
-              petAccess.read
-                ? (record) =>
-                    petChartLink(record.values.petId, "/dashboard", {
-                      appointmentId: record.id,
-                    })
-                : undefined
-            }
             onCheckIn={bookingAccess.update ? checkIn : undefined}
             pendingId={
               transition.isPending && transition.variables?.kind === "update"
@@ -344,6 +356,7 @@ function ClinicOverview() {
       {editor && (
         <RecordForm
           resource={editor.resource}
+          returnTo="/dashboard"
           record={editor.record}
           defaults={
             editor.resource === "appointments" ? { date: today } : undefined

@@ -1,6 +1,7 @@
 import { Fragment } from "react";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { StatusBadge } from "@/components/ui/structure";
+import { PetName } from "@/features/pets/pet-name";
 import type { ResourceRecord } from "@/contracts/records";
 import {
   formatAppointmentDate,
@@ -21,6 +22,7 @@ type CalendarViewsProps = {
   today: string;
   appointmentsByDate: Map<string, ResourceRecord[]>;
   occupiedHoursByDate: Map<string, Set<string>>;
+  returnTo: string;
   onOpen: (record: ResourceRecord) => void;
   onDay: (date: string) => void;
   onBook?: (date: string, time: string) => void;
@@ -44,24 +46,36 @@ function visibleHours(records: ResourceRecord[]) {
 export function AppointmentCard({
   record,
   onOpen,
+  returnTo,
 }: {
   record: ResourceRecord;
   onOpen: (record: ResourceRecord) => void;
+  returnTo: string;
 }) {
   const { pet = "Appointment", time = "", status = "" } = record.values;
   return (
-    <button
-      type="button"
-      className={styles.appointment}
-      data-status={status}
-      onClick={() => onOpen(record)}
-    >
-      <span className={styles.pet}>{pet}</span>
-      <span className={styles.cardTime}>
-        {time ? formatAppointmentTime(time) : "Time unspecified"}
-      </span>
-      {status && <StatusBadge value={status} />}
-    </button>
+    <div className={styles.appointment} data-status={status}>
+      <PetName
+        name={pet}
+        petId={record.values.petId}
+        returnTo={returnTo}
+        appointmentId={record.id}
+        className={styles.pet}
+      />
+      <button
+        type="button"
+        className={styles.appointmentDetails}
+        aria-label={`Appointment details for ${pet}`}
+        onClick={() => onOpen(record)}
+      >
+        <span className={styles.cardTime}>
+          {time ? formatAppointmentTime(time) : "Time unspecified"}
+        </span>
+        {status && <StatusBadge value={status} />}
+        <span className={styles.cardTime}>Details</span>
+        <ChevronRight size={13} aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 
@@ -96,6 +110,7 @@ function TimeCell({
   time,
   records,
   occupied,
+  returnTo,
   onOpen,
   onBook,
   compact = false,
@@ -104,6 +119,7 @@ function TimeCell({
   time: string;
   records: ResourceRecord[];
   occupied: boolean;
+  returnTo: string;
   onOpen: CalendarViewsProps["onOpen"];
   onBook?: CalendarViewsProps["onBook"];
   compact?: boolean;
@@ -111,7 +127,12 @@ function TimeCell({
   return (
     <div className={styles.timeCell}>
       {records.map((record) => (
-        <AppointmentCard key={record.id} record={record} onOpen={onOpen} />
+        <AppointmentCard
+          key={record.id}
+          record={record}
+          returnTo={returnTo}
+          onOpen={onOpen}
+        />
       ))}
       {!occupied && onBook && time && (
         <SlotButton day={day} time={time} onBook={onBook} compact={compact} />
@@ -126,6 +147,7 @@ function WeekView({
   today,
   appointmentsByDate,
   occupiedHoursByDate,
+  returnTo,
   onOpen,
   onBook,
   onDay,
@@ -177,6 +199,7 @@ function WeekView({
                 )}
                 occupied={occupiedHoursByDate.get(day)?.has(hour) ?? false}
                 onOpen={onOpen}
+                returnTo={returnTo}
                 onBook={onBook}
                 compact
               />
@@ -192,6 +215,7 @@ function DayView({
   selectedDate,
   appointmentsByDate,
   occupiedHoursByDate,
+  returnTo,
   onOpen,
   onBook,
 }: CalendarViewsProps) {
@@ -213,6 +237,7 @@ function DayView({
             records={appointments.filter((entry) => recordHour(entry) === hour)}
             occupied={occupiedHoursByDate.get(selectedDate)?.has(hour) ?? false}
             onOpen={onOpen}
+            returnTo={returnTo}
             onBook={onBook}
           />
         </div>
@@ -226,6 +251,7 @@ function MonthView({
   today,
   selectedDate,
   appointmentsByDate,
+  returnTo,
   onOpen,
   onDay,
 }: CalendarViewsProps) {
@@ -267,6 +293,7 @@ function MonthView({
                   key={record.id}
                   record={record}
                   onOpen={onOpen}
+                  returnTo={returnTo}
                 />
               ))}
               {more > 0 && (

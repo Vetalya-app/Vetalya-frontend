@@ -213,13 +213,10 @@
   min-height: 40px;
 }
 
-.clearFilters {
-  min-height: 40px;
-  padding-inline: 0.5rem;
-  border: 0;
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
+.resultCount {
+  margin: 0 1rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .columnLabels,
@@ -267,38 +264,23 @@
 }
 
 .petEntry {
+  display: grid;
+  justify-items: start;
+  gap: 0.1rem;
   min-width: 0;
 }
 
 .pet {
-  display: flex;
-  justify-content: start;
-  min-width: 0;
-  min-height: 38px;
-  padding: 0.25rem 0.15rem;
-  border: 0;
-  color: var(--primary);
-  text-align: start;
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 
-.pet span,
-.doctor {
-  overflow-wrap: anywhere;
-}
-
-.pet svg {
-  flex-shrink: 0;
-}
-
-.petChartLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.detailsButton {
+  min-height: 30px;
+  color: var(--muted);
+  border-color: var(--dashboard-line);
   font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
 }
 
 .doctor {
@@ -462,47 +444,71 @@
     display: none;
   }
 
-  .appointments {
-    display: grid;
-    gap: 0.5rem;
-    padding: 0 0.75rem 0.75rem;
-  }
-
-  .appointment,
-  .appointment + .appointment {
-    grid-template-areas:
-      "time status"
-      "pet pet"
-      "doctor action";
+  .schedule[data-view="list"] .appointment {
+    grid-template-areas: "time status" "pet pet" "doctor action";
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.24rem 0.45rem;
-    border: 1px solid var(--dashboard-line);
-    border-radius: 8px;
-    padding: 0.45rem 0.6rem;
+    padding-inline: 0.75rem;
   }
+}
 
-  .time {
+.schedule[data-view="cards"] .columnLabels {
+  display: none;
+}
+
+.schedule[data-view="cards"] .appointments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.schedule[data-view="cards"] .appointment {
+  grid-template-areas: "time status" "pet pet" "doctor action";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.24rem 0.45rem;
+  border: 1px solid var(--dashboard-line);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
+.schedule[data-view="cards"] .time {
+  grid-area: time;
+}
+.schedule[data-view="cards"] .status {
+  grid-area: status;
+}
+.schedule[data-view="cards"] .petEntry {
+  grid-area: pet;
+}
+.schedule[data-view="cards"] .doctor {
+  grid-area: doctor;
+}
+.schedule[data-view="cards"] .checkIn {
+  grid-area: action;
+  min-height: 40px;
+}
+
+@media (max-width: 620px) {
+  .schedule[data-view="list"] .time {
     grid-area: time;
   }
-
-  .status {
+  .schedule[data-view="list"] .status {
     grid-area: status;
   }
-
-  .petEntry {
+  .schedule[data-view="list"] .petEntry {
     grid-area: pet;
   }
-
-  .pet {
-    min-height: 34px;
-  }
-
-  .doctor {
+  .schedule[data-view="list"] .doctor {
     grid-area: doctor;
   }
-
-  .checkIn {
+  .schedule[data-view="list"] .checkIn {
     grid-area: action;
     min-height: 40px;
   }
+}
+
+.filters input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
 }

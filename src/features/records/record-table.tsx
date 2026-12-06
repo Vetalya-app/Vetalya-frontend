@@ -2,11 +2,8 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { DataTable } from "@/components/ui/data-table";
-import { StatusBadge } from "@/components/ui/structure";
-import { getPetChartHref } from "@/contracts/pet-chart";
 import type {
   ListOptions,
   ResourceId,
@@ -14,11 +11,16 @@ import type {
 } from "@/contracts/records";
 import {
   formatAppointmentDate,
-  formatAppointmentTime,
   isAppointmentDate,
 } from "@/lib/formatting/appointment-date";
-import { formatAuditTime, formatInr } from "@/lib/formatting/india";
+import { directoryFields } from "./directory-results";
+import { RecordFieldValue } from "./record-field";
 import { resources } from "./resource-config";
+import styles from "./record-views.module.css";
+
+export const directoryViews = ["table", "cards"] as const;
+export const appointmentViews = ["table", "cards", "agenda"] as const;
+export type RecordView = (typeof appointmentViews)[number];
 
 export function RecordTable({
   resource,
@@ -27,6 +29,8 @@ export function RecordTable({
   onSort,
   onOpen,
   actions,
+  returnTo,
+  view,
 }: {
   resource: ResourceId;
   records: ResourceRecord[];
@@ -34,69 +38,124 @@ export function RecordTable({
   onSort?: (field: string) => void;
   onOpen?: (record: ResourceRecord) => void;
   actions?: (record: ResourceRecord) => ReactNode;
+  returnTo: string;
+  view: RecordView;
 }) {
-  const config = resources[resource];
-  const columns: ColumnDef<ResourceRecord>[] = config.fields.map((field) => ({
+  const { title } = resources[resource];
+  const fields = directoryFields(resource);
+
+  function recordActions(record: ResourceRecord) {
+    if (!actions && !onOpen) return null;
+    const label = fields[0] && record.values[fields[0].name];
+    return (
+      <div className="actions">
+        {actions?.(record)}
+        {onOpen && (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Open record: ${label ?? record.id}`}
+            onClick={() => onOpen(record)}
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  function cards(rows: ResourceRecord[]) {
+    const primary = fields.find((field) => field.name === "pet") ?? fields[0];
+    return (
+      <ul className={styles.cards} aria-label={`${title} cards`}>
+        {rows.map((record) => (
+          <li key={record.id} className={styles.card}>
+            <h3>
+              {primary && (
+                <RecordFieldValue
+                  resource={resource}
+                  record={record}
+                  field={primary}
+                  returnTo={returnTo}
+                />
+              )}
+            </h3>
+            <dl>
+              {fields
+                .filter((field) => field !== primary)
+                .map((field) => (
+                  <div key={field.name}>
+                    <dt>{field.label}</dt>
+                    <dd>
+                      <RecordFieldValue
+                        resource={resource}
+                        record={record}
+                        field={field}
+                        returnTo={returnTo}
+                      />
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+            {recordActions(record)}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (view === "cards") return cards(records);
+  if (view === "agenda") {
+    const groups = new Map<string, ResourceRecord[]>();
+    for (const record of records) {
+      const date = isAppointmentDate(record.values.date)
+        ? record.values.date
+        : "";
+      const group = groups.get(date) ?? [];
+      group.push(record);
+      groups.set(date, group);
+    }
+    return (
+      <div
+        className={styles.agenda}
+        aria-label="Appointments agenda"
+        role="region"
+      >
+        {[...groups].map(([date, group]) => (
+          <section
+            key={date}
+            aria-label={date ? formatAppointmentDate(date) : "Unscheduled"}
+          >
+            <h3>{date ? formatAppointmentDate(date) : "Unscheduled"}</h3>
+            {cards(group)}
+          </section>
+        ))}
+      </div>
+    );
+  }
+
+  const columns: ColumnDef<ResourceRecord>[] = fields.map((field) => ({
     id: field.name,
     header: field.label,
     accessorFn: ({ values }) => values[field.name],
-    cell: ({ row }) => {
-      const value = row.original.values[field.name] ?? "";
-      if (resource === "pets" && field.name === "pet") {
-        const href = getPetChartHref(row.original.id);
-        if (href) {
-          return (
-            <Link className="text-button" href={href}>
-              {value || row.original.id}
-            </Link>
-          );
-        }
-      }
-      if (field.name === "status") return <StatusBadge value={value} />;
-      if (resource === "appointments" && field.name === "date")
-        return isAppointmentDate(value)
-          ? formatAppointmentDate(value)
-          : "Date not assigned";
-      if (resource === "appointments" && field.name === "time" && value)
-        return formatAppointmentTime(value);
-      if (
-        field.type === "amount" ||
-        (resource === "admin/plans" && field.name === "price")
-      )
-        return formatInr(value);
-      if (resource === "admin/audit" && field.name === "time")
-        return formatAuditTime(value);
-      return value || "—";
-    },
+    cell: ({ row }) => (
+      <RecordFieldValue
+        resource={resource}
+        record={row.original}
+        field={field}
+        returnTo={returnTo}
+      />
+    ),
   }));
   if (onOpen || actions)
     columns.push({
       id: "actions",
       header: "Actions",
-      cell: ({ row }) => {
-        const record = row.original;
-        const firstField = config.fields[0];
-        const label = firstField ? record.values[firstField.name] : undefined;
-        return (
-          <div className="actions">
-            {actions?.(record)}
-            {onOpen && (
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label={`Open record: ${label ?? record.id}`}
-                onClick={() => onOpen(record)}
-              >
-                <ChevronRight size={18} />
-              </button>
-            )}
-          </div>
-        );
-      },
+      cell: ({ row }) => recordActions(row.original),
     });
   return (
     <DataTable
-      label={config.title}
+      label={title}
       rows={records}
       columns={columns}
       sort={sort}

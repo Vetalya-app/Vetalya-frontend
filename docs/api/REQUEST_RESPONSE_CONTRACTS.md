@@ -2,6 +2,8 @@
 
 The proposed record lists take one-based `page`, `pageSize`, `search`, `status`, and optional stable sort field and direction. The response contains `items`, `total`, `page`, `pageSize` and `statuses`. Records include an opaque ID, integer revision, and a named metadata field map. Writes carry `values` and updates also carry the last known revision. Reject conflicting revisions with HTTP 409. The service validates response shapes before exposing them to the UI.
 
+The collection views use scoped pages from the existing list endpoints. They apply search, filters, and sort to the complete returned set before paginating the matching records. Multiple choices within one filter are alternatives. Different filter groups apply together. Date bounds match valid stored dates, and undated records are available with the date bounds cleared. The mock and HTTP adapters use their current wire paths and response envelope. The frontend stores layout preferences separately from in-memory search and filters.
+
 ## Pet record compatibility
 
 The frontend uses `pets` for the organization-scoped Pets directory, `values.pet` for a pet name, and `petId` for linked pet references in planned workflow fixtures. The record service translates the existing preview contract at the HTTP boundary.

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ListOptions, RecordWrite, ResourceId } from "@/contracts/records";
 import { ApiError } from "@/lib/api/api-error";
 import { recordService } from "@/lib/api/record-service";
+import { listScopedRecords } from "@/lib/api/record-pages";
 import type { RequestScope } from "@/lib/auth/session";
 import { can } from "@/lib/permissions/permissions";
 import { useWorkspace } from "@/providers/workspace-provider";
@@ -61,6 +62,20 @@ export function useRecords(
       return recordService.list(resource, scope, options, scenario, signal);
     },
     enabled: access.read && enabled,
+  });
+}
+
+export function useAllRecords(resource: ResourceId, enabled = true) {
+  const { scope, scenario, userId } = useWorkspace();
+  const access = useRecordAccess(resource);
+  return useQuery({
+    queryKey: [...recordKey(resource, scope, scenario), userId, "all"],
+    enabled: access.read && enabled,
+    queryFn: ({ signal }) => {
+      if (!scope)
+        throw new ApiError("Select a workspace.", 403, "INVALID_SCOPE");
+      return listScopedRecords(resource, scope, scenario, signal);
+    },
   });
 }
 

@@ -76,3 +76,7 @@ Keep the displayed month visible as text. Use readable date and status labels, v
 ## Visual reference
 
 ![Month view showing dated bookings and their text statuses](../visuals/s-021.png)
+
+## View, filters and Pet navigation
+
+Month cards show a Pet name link when a verified reference is available. **Details** opens the booking. Filters and the selected month stay available when returning from the chart.

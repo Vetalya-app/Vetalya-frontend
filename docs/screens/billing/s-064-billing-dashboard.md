@@ -98,3 +98,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Visual reference
 
 ![Demo screenshot of Billing dashboard](../visuals/s-064.png)
+
+## View, filters and Pet navigation
+
+Choose Table or Cards and filter invoice metadata by status and recorded date. A verified Pet name link opens the Pet chart with the originating consultation where available. Financial visibility follows the existing billing grant.

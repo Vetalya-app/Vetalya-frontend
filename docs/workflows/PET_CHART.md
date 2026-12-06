@@ -1,6 +1,6 @@
 # Pet chart workflow
 
-Open a Pet from the [Pets directory](../screens/pet-management/s-029-pet-directory.md) or from a visit that has a verified Pet reference. The [Pet profile](../screens/pet-management/s-032-pet-profile.md) at `/pets/[petId]` identifies the selected Pet and brings together permitted records in the active workspace.
+Select a linked Pet name in the [Pets directory](../screens/pet-management/s-029-pet-directory.md) or another workspace view that has a verified Pet reference. The [Pet profile](../screens/pet-management/s-032-pet-profile.md) at `/pets/[petId]` identifies the selected Pet and brings together permitted records in the active workspace.
 
 ## Current demo workflow
 
@@ -13,6 +13,8 @@ Open a Pet from the [Pets directory](../screens/pet-management/s-029-pet-directo
 Booking from the chart opens the existing appointment form with the Pet selected. **Book follow-up** from a finalized consultation uses the same form and retains the source visit. Every saved linked booking uses a verified Pet ID and the active location. Existing appointment transitions remain available from the appointment workflow. [Appointment lifecycle](APPOINTMENT_LIFECYCLE.md)
 
 The chart assembles linked records from the same scoped services as the directories. It uses source IDs to group visit records. Legacy records remain available in their directories. A record enters the chart when it carries a verified Pet reference. The current HTTP preview supports chart identity and related metadata when its responses contain these references. The linked chart write flow uses the fictional demo repository pending backend validation of clinical relationships. [Pet chart data contract](../api/REQUEST_RESPONSE_CONTRACTS.md#pet-chart-data)
+
+The Pet name is the chart link in the schedule, calendar, appointments, consultations, prescriptions and billing. Detail and edit actions have their own controls. A linked appointment or consultation supplies the active visit context. Returning to the source preserves its view, scoped search, filters and calendar date where applicable. The existing guard applies to bookmarked chart URLs.
 
 ## Additional phases
 

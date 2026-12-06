@@ -320,6 +320,18 @@
   min-height: 36px;
   text-decoration: underline;
 }
+.pet-name-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding-block: 0.35rem;
+  color: var(--primary);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
 .page-head {
   display: flex;
   justify-content: space-between;

@@ -103,3 +103,7 @@ Use labeled filters, keyboard-operable details and check-in controls, visible fo
 ![Desktop clinic overview with location-scoped appointment counts, schedule and organization notifications](../visuals/s-013.png)
 
 ![Compact counts, appointment actions and a schedule card on mobile](../visuals/s-013-mobile.png)
+
+## View, filters and Pet navigation
+
+In today’s schedule, **View** switches between List and Cards. Search matches Pet, veterinarian or service. Sort by time or Pet name and combine veterinarian and status selections in **Filters**. Click a linked Pet name to open its chart. Details and Check in remain separate actions. Back to dashboard restores the schedule controls.

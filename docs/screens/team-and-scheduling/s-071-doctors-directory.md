@@ -101,3 +101,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 Doctors appear within the mixed team directory.
 
 ![Browser reference from Staff directory](../visuals/s-072.png)
+
+## View, filters and Pet navigation
+
+Choose **Table** or **Cards** in the shared Doctors & staff directory. **Filters** supports role, specialty and status. Combine choices across groups and use all selected alternatives within a group. The matching count covers the workspace result set.

@@ -9,19 +9,29 @@ import {
   type SetStateAction,
 } from "react";
 import type { ListOptions } from "@/contracts/records";
+import type {
+  DateRange,
+  FilterValues,
+} from "@/components/ui/collection-controls";
 
 type DirectoryControls = {
   search: string;
-  status: string;
+  filters: FilterValues;
+  range: DateRange;
   page: number;
   sort?: ListOptions["sort"];
 };
 
-export type ScheduleFilters = { doctor: string; status: string };
-
 type NavigationState = {
   directories: Record<string, DirectoryControls>;
-  schedules: Partial<Record<"calendar" | "dashboard", ScheduleFilters>>;
+  schedules: Partial<Record<"calendar" | "dashboard", ScheduleControls>>;
+};
+
+export type ScheduleControls = {
+  filters: FilterValues;
+  range: DateRange;
+  search: string;
+  sort: "time" | "latest" | "pet";
 };
 
 const NavigationContext = createContext<{
@@ -70,23 +80,34 @@ export function useDirectoryControls(
   return [controls, update] as const;
 }
 
-const allAppointments: ScheduleFilters = { doctor: "", status: "" };
+const allAppointments: ScheduleControls = {
+  filters: {},
+  range: { from: "", to: "" },
+  search: "",
+  sort: "time",
+};
 
-export function useScheduleFilters(source: "calendar" | "dashboard") {
+export function useScheduleControls(source: "calendar" | "dashboard") {
   const navigation = useContext(NavigationContext);
-  const [localFilters, setLocalFilters] = useState(allAppointments);
-  const filters = navigation?.state.schedules[source] ?? localFilters;
+  const [local, setLocal] = useState(allAppointments);
+  const controls = navigation?.state.schedules[source] ?? local;
 
-  function setFilters(next: ScheduleFilters) {
+  function update(patch: Partial<ScheduleControls>) {
     if (navigation) {
       navigation.setState((state) => ({
         ...state,
-        schedules: { ...state.schedules, [source]: next },
+        schedules: {
+          ...state.schedules,
+          [source]: {
+            ...(state.schedules[source] ?? allAppointments),
+            ...patch,
+          },
+        },
       }));
     } else {
-      setLocalFilters(next);
+      setLocal((current) => ({ ...current, ...patch }));
     }
   }
 
-  return [filters, setFilters] as const;
+  return [controls, update] as const;
 }

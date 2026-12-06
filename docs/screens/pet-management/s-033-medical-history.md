@@ -95,3 +95,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Visual reference
 
 No browser screenshot is recorded for this state.
+
+## View, filters and Pet navigation
+
+**View** switches between the visit-grouped Timeline and a flat List. Search, record type, status and date range apply to both layouts. **Sort** changes chronological order. Matching counts reflect permitted records from the active location.

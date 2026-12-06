@@ -98,3 +98,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Visual reference
 
 ![Demo screenshot of Consultation queue](../visuals/s-039.png)
+
+## View, filters and Pet navigation
+
+The demo directory provides Table and Cards views with veterinarian, status and recorded date filters. Click a linked Pet name to open its chart in consultation context.

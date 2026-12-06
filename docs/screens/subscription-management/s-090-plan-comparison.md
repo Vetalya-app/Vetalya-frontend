@@ -97,3 +97,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 The current subscription page contains the plan comparison section.
 
 ![Browser reference from Current subscription](../visuals/s-089.png)
+
+## View, filters and Pet navigation
+
+The plan comparison uses the shared Table and Cards controls, with search, sorting and status filters. The demo Select plan action follows the existing subscription permission and entitlement rules.

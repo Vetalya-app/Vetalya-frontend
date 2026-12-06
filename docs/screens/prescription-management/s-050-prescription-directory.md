@@ -100,3 +100,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Visual reference
 
 ![Demo screenshot of Prescription directory](../visuals/s-050.png)
+
+## View, filters and Pet navigation
+
+Choose Table or Cards and filter by veterinarian, status and recorded date. The Pet name opens its chart when a verified ID is available. The originating consultation carries forward where the prescription records it.

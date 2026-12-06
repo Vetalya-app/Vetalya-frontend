@@ -100,3 +100,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ## Visual reference
 
 ![Demo screenshot of Staff directory](../visuals/s-072.png)
+
+## View, filters and Pet navigation
+
+The Doctors & staff toolbar includes **View**, search, sort and **Filters**. Filter by role, specialty and status in either Table or Cards. Changing layouts preserves the result set and existing record actions.

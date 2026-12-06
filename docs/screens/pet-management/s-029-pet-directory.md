@@ -104,3 +104,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ![Mobile demo screenshot of Pet directory](../visuals/s-029-mobile.png)
 
 ![Tablet demo screenshot of Pet directory](../visuals/s-029-tablet.png)
+
+## View, filters and Pet navigation
+
+Click the Pet name in **Table** or **Cards** to open its chart. Species is derived from the stored species portion of Species / breed. Species and status support multiple selections. Returning from the chart restores the view, search, filters, sort and page.

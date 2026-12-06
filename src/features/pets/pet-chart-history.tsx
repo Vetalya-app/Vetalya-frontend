@@ -1,5 +1,15 @@
 import { useState } from "react";
 import type { PetChartRecord, PetChartResource } from "@/contracts/pet-chart";
+import {
+  CollectionFilters,
+  filterChoices,
+  matchesDateRange,
+  matchesFilter,
+  QuickFilter,
+  useViewPreference,
+  withFilter,
+  type FilterValues,
+} from "@/components/ui/collection-controls";
 import { EmptyState } from "@/components/ui/feedback";
 import { StatusBadge } from "@/components/ui/structure";
 import {
@@ -100,18 +110,31 @@ export function PetChartHistory({
   onOpen: (entry: PetChartRecord) => void;
 }) {
   const [search, setSearch] = useState("");
-  const [type, setType] = useState("");
-  const [status, setStatus] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const types = [...new Set(entries.map(({ resource }) => resource))];
-  const statuses = [
-    ...new Set(
-      entries.flatMap(({ record }) =>
-        record.values.status ? [record.values.status] : [],
+  const [filters, setFilters] = useState<FilterValues>({});
+  const [range, setRange] = useState({ from: "", to: "" });
+  const [sort, setSort] = useState("newest");
+  const [view, setView] = useViewPreference(
+    "pet-history",
+    ["timeline", "list"] as const,
+    "timeline",
+  );
+  const groups = [
+    {
+      name: "type",
+      label: "Record type",
+      options: [...new Set(entries.map(({ resource }) => resource))].map(
+        (resource) => ({ value: resource, label: historyLabels[resource] }),
       ),
-    ),
-  ].sort();
+    },
+    {
+      name: "status",
+      label: "Status",
+      options: filterChoices([
+        ...entries.map(({ record }) => record.values.status),
+        ...(filters.status ?? []),
+      ]),
+    },
+  ];
   const searchText = search.trim().toLocaleLowerCase("en-IN");
   const matches = entries.filter((entry) => {
     const date = historyDate(entry);
@@ -125,10 +148,9 @@ export function PetChartHistory({
       prescriptionId,
     } = entry.record.values;
     return (
-      (!type || type === entry.resource) &&
-      (!status || status === state) &&
-      (!from || date >= from) &&
-      (!to || (!!date && date <= to)) &&
+      matchesFilter(filters.type, entry.resource) &&
+      matchesFilter(filters.status, state) &&
+      matchesDateRange(range, date) &&
       (!searchText ||
         [
           doctor,
@@ -143,8 +165,26 @@ export function PetChartHistory({
         ))
     );
   });
-  const groups = visitGroups(entries, matches);
-  const filtering = !!(search || type || status || from || to);
+  if (sort === "oldest") {
+    matches.sort(
+      (first, second) =>
+        Number(!!historyDate(second)) - Number(!!historyDate(first)) ||
+        historyOrder(second, first),
+    );
+  }
+  const visits =
+    view === "timeline" ? visitGroups(entries, matches) : undefined;
+  const filtering = !!(
+    search ||
+    range.from ||
+    range.to ||
+    Object.values(filters).some(({ length }) => length)
+  );
+  function clear() {
+    setSearch("");
+    setFilters({});
+    setRange({ from: "", to: "" });
+  }
 
   return (
     <section aria-labelledby="pet-history">
@@ -159,75 +199,92 @@ export function PetChartHistory({
           />
         </label>
         <label>
-          <span>Record type</span>
+          <span>View</span>
           <select
-            value={type}
-            onChange={(event) => setType(event.target.value)}
+            value={view}
+            onChange={(event) =>
+              setView(event.target.value === "list" ? "list" : "timeline")
+            }
           >
-            <option value="">All record types</option>
-            {types.map((resource) => (
-              <option key={resource} value={resource}>
-                {historyLabels[resource]}
-              </option>
-            ))}
+            <option value="timeline">Timeline</option>
+            <option value="list">List</option>
           </select>
         </label>
         <label>
-          <span>Status</span>
+          <span>Sort</span>
           <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
           >
-            <option value="">All statuses</option>
-            {statuses.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
           </select>
         </label>
+        {groups.map((group) => (
+          <label key={group.name}>
+            <span>{group.label}</span>
+            <QuickFilter
+              name={group.label}
+              allLabel={
+                group.name === "type" ? "All record types" : "All statuses"
+              }
+              options={group.options}
+              selected={filters[group.name]}
+              onChange={(values) =>
+                setFilters(withFilter(filters, group.name, values))
+              }
+            />
+          </label>
+        ))}
         <label>
           <span>From date</span>
           <input
             type="date"
-            value={from}
-            max={to || undefined}
-            onChange={(event) => setFrom(event.target.value)}
+            value={range.from}
+            max={range.to || undefined}
+            onChange={(event) =>
+              setRange({ ...range, from: event.target.value })
+            }
           />
         </label>
         <label>
           <span>To date</span>
           <input
             type="date"
-            value={to}
-            min={from || undefined}
-            onChange={(event) => setTo(event.target.value)}
+            value={range.to}
+            min={range.from || undefined}
+            onChange={(event) => setRange({ ...range, to: event.target.value })}
           />
         </label>
-        {filtering && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearch("");
-              setType("");
-              setStatus("");
-              setFrom("");
-              setTo("");
-            }}
-          >
-            Clear filters
-          </button>
-        )}
+        <CollectionFilters
+          groups={groups}
+          values={filters}
+          onChange={setFilters}
+          range={range}
+          onRange={setRange}
+          onClear={clear}
+        />
       </div>
-      {groups.size === 0 ? (
+      <p role="status">
+        {matches.length} matching {matches.length === 1 ? "record" : "records"}
+      </p>
+      {matches.length === 0 ? (
         <EmptyState
           title={
             filtering
               ? "No history matches these filters"
               : "No linked history in this location"
           }
-        />
-      ) : (
+        >
+          {filtering && (
+            <button type="button" onClick={clear}>
+              Reset search and filters
+            </button>
+          )}
+        </EmptyState>
+      ) : visits ? (
         <ol className={styles.timeline}>
-          {[...groups].map(([key, visit]) => {
+          {[...visits].map(([key, visit]) => {
             const anchor =
               entries.find(
                 ({ resource, record }) => `${resource}/${record.id}` === key,
@@ -263,6 +320,16 @@ export function PetChartHistory({
             );
           })}
         </ol>
+      ) : (
+        <ul className={styles.recordList} aria-label="Clinical history list">
+          {matches.map((entry) => (
+            <PetChartRecordRow
+              key={`${entry.resource}/${entry.record.id}`}
+              entry={entry}
+              onOpen={onOpen}
+            />
+          ))}
+        </ul>
       )}
     </section>
   );

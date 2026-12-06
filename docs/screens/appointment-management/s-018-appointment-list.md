@@ -116,3 +116,7 @@ Use semantic headings and keyboard-operable controls. Label inputs and filters, 
 ![Demo screenshot of Appointment list](../visuals/s-018.png)
 
 ![Tablet demo screenshot of Appointment list](../visuals/s-018-tablet.png)
+
+## View, filters and Pet navigation
+
+**View** switches between List, Cards and the date-grouped Agenda. Combine veterinarian, status and date range filters. Click a linked Pet name to open the chart with its appointment context. Open record, Check in and Cancel appointment remain separate controls.

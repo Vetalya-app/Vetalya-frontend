@@ -81,3 +81,7 @@ Give every date navigation button its own label, distinguish Today, expose the s
 ## Visual reference
 
 ![Week view with the current clinic day highlighted and appointment cards placed by date and time](../visuals/s-020.png)
+
+## View, filters and Pet navigation
+
+Click a linked Pet name to open its chart in appointment context. The Details control opens the appointment separately. Combine veterinarian, status and date range in **Filters**.

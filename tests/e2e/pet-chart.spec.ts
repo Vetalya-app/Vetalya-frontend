@@ -23,13 +23,7 @@ test("opens a chart from today's schedule and saves a visit-linked prescription 
   await useVeterinarianRole(page);
 
   const schedule = page.getByRole("region", { name: /today.s schedule/i });
-  await schedule
-    .getByRole("button", { name: "Open appointment: Bruno", exact: true })
-    .click();
-  const appointment = page.getByRole("dialog", { name: "Appointment details" });
-  await appointment
-    .getByRole("link", { name: "Open Pet", exact: true })
-    .click();
+  await schedule.getByRole("link", { name: "Bruno", exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === brunoChart);
   await expect(
     page.getByRole("heading", { name: "Bruno", exact: true }),
@@ -51,6 +45,12 @@ test("opens a chart from today's schedule and saves a visit-linked prescription 
   await history.getByLabel("Status").selectOption({ label: "Issued" });
   await history.getByLabel("From date").fill("2025-11-01");
   await history.getByLabel("To date").fill("2025-11-30");
+  await history
+    .getByRole("combobox", { name: "View", exact: true })
+    .selectOption({ label: "List" });
+  await expect(
+    history.getByRole("list", { name: "Clinical history list" }),
+  ).toBeVisible();
   await history
     .getByRole("button", { name: "Open prescription RX-1001" })
     .click();
@@ -386,9 +386,16 @@ test("books a dated follow-up from an eligible visit", async ({ page }) => {
       .first(),
   ).toBeVisible();
   await page.goto("/calendar?view=day&date=2026-12-18");
+  const agenda = page.getByRole("region", { name: "Daily appointment agenda" });
   await expect(
-    page.getByRole("button", { name: /Bruno.*2:00 pm/ }),
+    agenda.getByRole("link", { name: "Bruno", exact: true }),
   ).toBeVisible();
+  await expect(
+    agenda.getByRole("button", {
+      name: "Appointment details for Bruno",
+      exact: true,
+    }),
+  ).toContainText("2:00 pm");
 
   const source = await page.evaluate(() => {
     const raw = localStorage.getItem("vetalya-demo-v3");

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PetName } from "@/features/pets/pet-name";
 import { useRef, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -18,6 +18,7 @@ import { appointmentToday } from "@/lib/formatting/appointment-date";
 import { useWorkspace } from "@/providers/workspace-provider";
 import { AppointmentBookingFields } from "./appointment-booking-fields";
 import { initialValues, validationErrors } from "./record-rules";
+import { recordPetReference } from "./record-field";
 import { resources } from "./resource-config";
 import { useWriteRecord } from "./use-records";
 
@@ -34,7 +35,7 @@ export function RecordForm({
   record,
   defaults,
   petContext,
-  contextLink,
+  returnTo,
   prescriptionHistory,
   onSaveAndDraftPrescription,
   onSaved,
@@ -44,7 +45,7 @@ export function RecordForm({
   record?: ResourceRecord;
   defaults?: RecordValues;
   petContext?: PetContext;
-  contextLink?: { href: string; label: string };
+  returnTo?: string;
   prescriptionHistory?: ReactNode;
   onSaveAndDraftPrescription?: (record: ResourceRecord) => void;
   onSaved: (record: ResourceRecord) => void;
@@ -160,9 +161,13 @@ export function RecordForm({
 
   return (
     <Dialog title={title} onClose={onClose} busy={isSubmitting}>
-      {contextLink && (
+      {returnTo && record?.values.pet && (
         <p>
-          <Link href={contextLink.href}>{contextLink.label}</Link>
+          <PetName
+            name={record.values.pet}
+            returnTo={returnTo}
+            {...recordPetReference(resource, record)}
+          />
         </p>
       )}
       <form className="form-grid" noValidate onSubmit={submit}>
