@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CalendarDays, Clock3 } from "lucide-react";
-import type { ReactNode } from "react";
+import { CalendarDays, Clock3, Plus, Search } from "lucide-react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import {
   CollectionFilters,
   matchesFilter,
@@ -18,30 +18,104 @@ import { canCheckIn } from "@/features/records/record-rules";
 import {
   appointmentTimeZone,
   formatAppointmentTime,
+  isAppointmentTime,
 } from "@/lib/formatting/appointment-date";
-import styles from "./dashboard.module.css";
+import styles from "./today-schedule.module.css";
+
+const skeletonFields = ["search", "view", "sort", "doctor", "status"] as const;
+
+function ScheduleSkeleton() {
+  return (
+    <>
+      <p className="sr-only" role="status">
+        Loading today’s appointments…
+      </p>
+      <div aria-hidden="true">
+        <div className={styles.filters}>
+          {skeletonFields.map((field) => (
+            <div className={styles.fieldSkeleton} key={field}>
+              <span className={styles.skeletonLabel} />
+              <span className={styles.controlSkeleton} />
+            </div>
+          ))}
+          <div
+            className={`${styles.controlSkeleton} ${styles.filterButtonSkeleton}`}
+          />
+        </div>
+        <div className={styles.skeletonResult}>
+          <span className={styles.skeletonLabel} />
+          <span className={styles.skeletonLabel} />
+        </div>
+        <div className={styles.columnLabels}>
+          {skeletonFields.map((field) => (
+            <span className={styles.skeletonLabel} key={field} />
+          ))}
+        </div>
+        <div className={styles.appointments}>
+          <div className={styles.appointment}>
+            <span className={styles.time}>
+              <span className={styles.skeletonLabel} />
+            </span>
+            <span className={styles.petEntry}>
+              <span className={styles.skeletonLabel} />
+            </span>
+            <span className={styles.doctor}>
+              <span className={styles.skeletonLabel} />
+            </span>
+            <span className={styles.status}>
+              <span className={styles.skeletonLabel} />
+            </span>
+            <span className={styles.rowActions}>
+              <span className={styles.controlSkeleton} />
+            </span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
 
 export function TodaySchedule({
   today,
+  now,
+  nextId,
   records,
   controls,
   onControls,
   onOpen,
   onCheckIn,
+  onBook,
   pendingId,
   feedback,
+  isLoading,
   isReady,
 }: {
   today: string;
+  now: string;
+  nextId?: string;
   records: ResourceRecord[];
   controls: ScheduleControls;
   onControls: (controls: Partial<ScheduleControls>) => void;
   onOpen: (record: ResourceRecord) => void;
   onCheckIn?: (record: ResourceRecord) => void;
+  onBook?: () => void;
   pendingId?: string;
   feedback?: ReactNode;
+  isLoading?: boolean;
   isReady: boolean;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const checkInTrigger = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const trigger = checkInTrigger.current;
+    if (pendingId || !trigger) return;
+    checkInTrigger.current = null;
+    if (document.activeElement !== document.body) return;
+    if (trigger.isConnected && !trigger.disabled) trigger.focus();
+    else heading.current?.focus();
+  }, [pendingId]);
+
   const [view, setView] = useViewPreference(
     "dashboard-schedule",
     ["list", "cards"] as const,
@@ -66,43 +140,61 @@ export function TodaySchedule({
     visible.sort((left, right) =>
       (left.values.pet ?? "").localeCompare(right.values.pet ?? "", "en-IN"),
     );
-  const filtered = !!(
-    searchTerm ||
-    filters.doctor?.length ||
-    filters.status?.length
+  const hasSelections = !!(filters.doctor?.length || filters.status?.length);
+  const filtered = Boolean(searchTerm) || hasSelections;
+  const showTimeline = view === "list" && sort === "time";
+  const firstUpcomingIndex = showTimeline
+    ? visible.findIndex(
+        ({ values }) => isAppointmentTime(values.time) && values.time >= now,
+      )
+    : -1;
+  const showNowInList = showTimeline && visible.length > 0;
+  const nowLabel = (
+    <span className={styles.nowLabel}>
+      Now <span aria-hidden="true">·</span>{" "}
+      <time dateTime={now}>{formatAppointmentTime(now)}</time> IST
+    </span>
   );
+  const calendarHref = `/calendar?date=${today}&view=day`;
+
+  function clearFilters() {
+    onControls({ filters: {}, search: "" });
+  }
 
   return (
     <section
-      className={styles.schedule}
+      className={`panel ${styles.schedule}`}
       data-view={view}
       aria-labelledby="today-schedule"
     >
       <div className={styles.scheduleHeader}>
         <div>
-          <h2 id="today-schedule">Today’s schedule</h2>
+          <h2 id="today-schedule" ref={heading} tabIndex={-1}>
+            Today’s schedule
+          </h2>
           <p className={styles.zone}>
             <Clock3 size={14} aria-hidden="true" />
             {appointmentTimeZone} (IST)
           </p>
         </div>
-        <Link
-          className={styles.secondaryLink}
-          href={`/calendar?date=${today}&view=day`}
-        >
+        <Link className={`button ${styles.calendarLink}`} href={calendarHref}>
           <CalendarDays size={16} aria-hidden="true" />
           Calendar
         </Link>
       </div>
+      {isLoading && <ScheduleSkeleton />}
       {isReady && (
         <div className={styles.filters}>
-          <label>
+          <label className={styles.search}>
             <span>Search schedule</span>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => onControls({ search: event.target.value })}
-            />
+            <span className={styles.searchField}>
+              <Search size={15} aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => onControls({ search: event.target.value })}
+              />
+            </span>
           </label>
           <label>
             <span>View</span>
@@ -154,15 +246,18 @@ export function TodaySchedule({
             groups={groups}
             values={filters}
             onChange={(next) => onControls({ filters: next })}
-            onClear={() => onControls({ filters: {}, search: "" })}
+            onClear={clearFilters}
           />
         </div>
       )}
       {isReady && (
-        <p className={styles.resultCount}>
-          {visible.length} matching{" "}
-          {visible.length === 1 ? "appointment" : "appointments"}
-        </p>
+        <div className={styles.resultRow}>
+          <p role="status">
+            {visible.length} matching{" "}
+            {visible.length === 1 ? "appointment" : "appointments"}
+          </p>
+          {!showNowInList && nowLabel}
+        </div>
       )}
       {feedback && <div className={styles.scheduleFeedback}>{feedback}</div>}
       {isReady &&
@@ -177,56 +272,93 @@ export function TodaySchedule({
             <ul
               className={styles.appointments}
               aria-label="Today’s appointments"
+              role="list"
             >
-              {visible.map((record) => {
+              {visible.map((record, index) => {
                 const {
                   pet = "Appointment",
                   time,
                   doctor,
                   status,
                 } = record.values;
+                const isNext = nextId === record.id;
                 return (
-                  <li className={styles.appointment} key={record.id}>
-                    <span className={styles.time}>
-                      {time ? formatAppointmentTime(time) : "Time unspecified"}
-                    </span>
-                    <div className={styles.petEntry}>
-                      <PetName
-                        name={pet}
-                        petId={record.values.petId}
-                        returnTo="/dashboard"
-                        appointmentId={record.id}
-                        className={styles.pet}
-                      />
-                      <button
-                        type="button"
-                        aria-label={`Open appointment: ${pet}`}
-                        className={styles.detailsButton}
-                        onClick={() => onOpen(record)}
-                      >
-                        Details
-                      </button>
-                    </div>
-                    <span className={styles.doctor}>
-                      {doctor || "Veterinarian unassigned"}
-                    </span>
-                    <div className={styles.status}>
-                      {status && <StatusBadge value={status} />}
-                    </div>
-                    {onCheckIn && canCheckIn(status) && (
-                      <button
-                        type="button"
-                        className={styles.checkIn}
-                        aria-label={`Check in ${pet}`}
-                        disabled={pendingId !== undefined}
-                        onClick={() => onCheckIn(record)}
-                      >
-                        {pendingId === record.id ? "Checking in…" : "Check in"}
-                      </button>
+                  <Fragment key={record.id}>
+                    {index === firstUpcomingIndex && (
+                      <li className={styles.nowMarker} role="presentation">
+                        {nowLabel}
+                      </li>
                     )}
-                  </li>
+                    <li
+                      className={styles.appointment}
+                      data-next={isNext || undefined}
+                    >
+                      <div className={styles.time}>
+                        {isAppointmentTime(time) ? (
+                          <time dateTime={time}>
+                            {formatAppointmentTime(time)}
+                          </time>
+                        ) : (
+                          time || "Time unspecified"
+                        )}
+                        {isNext && (
+                          <span className={styles.nextLabel}>Next</span>
+                        )}
+                      </div>
+                      <div className={styles.petEntry}>
+                        <PetName
+                          name={pet}
+                          petId={record.values.petId}
+                          returnTo="/dashboard"
+                          appointmentId={record.id}
+                          className={styles.pet}
+                        />
+                      </div>
+                      <span className={styles.doctor}>
+                        {doctor || "Veterinarian unassigned"}
+                      </span>
+                      <div className={styles.status}>
+                        <StatusBadge value={status || "Status unspecified"} />
+                      </div>
+                      <div className={styles.rowActions}>
+                        <button
+                          type="button"
+                          aria-label={`Open appointment: ${pet}`}
+                          className="text-button"
+                          onClick={() => onOpen(record)}
+                        >
+                          Details
+                        </button>
+                        {onCheckIn && canCheckIn(status) && (
+                          <button
+                            type="button"
+                            className={styles.checkIn}
+                            aria-label={`Check in ${pet}`}
+                            disabled={pendingId !== undefined}
+                            onClick={(event) => {
+                              if (
+                                document.activeElement === event.currentTarget
+                              ) {
+                                checkInTrigger.current = event.currentTarget;
+                              }
+                              onCheckIn(record);
+                            }}
+                          >
+                            {pendingId === record.id
+                              ? "Checking in…"
+                              : "Check in"}
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  </Fragment>
                 );
               })}
+              {showNowInList && firstUpcomingIndex === -1 && (
+                <li className={styles.nowMarker} role="presentation">
+                  {nowLabel}
+                </li>
+              )}
             </ul>
           </>
         ) : (
@@ -240,8 +372,28 @@ export function TodaySchedule({
             >
               {filtered
                 ? "Clear or change the filters to see more appointments."
-                : undefined}
+                : "Use the calendar to review another day."}
             </EmptyState>
+            {filtered ? (
+              !hasSelections && (
+                <button type="button" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              )
+            ) : onBook ? (
+              <button
+                type="button"
+                aria-label="Book appointment for today"
+                onClick={onBook}
+              >
+                <Plus size={16} aria-hidden="true" />
+                Book appointment
+              </button>
+            ) : (
+              <Link className="button" href={calendarHref}>
+                Browse calendar
+              </Link>
+            )}
           </div>
         ))}
     </section>

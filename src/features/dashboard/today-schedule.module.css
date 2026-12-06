@@ -1,0 +1,374 @@
+.schedule {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 1rem;
+  min-width: 0;
+  --schedule-control-height: 40px;
+}
+
+.scheduleHeader,
+.resultRow,
+.filters,
+.zone,
+.time,
+.rowActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.scheduleHeader,
+.resultRow {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.scheduleHeader h2 {
+  font-size: 1.125rem;
+}
+
+.zone {
+  gap: 0.35rem;
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.zone svg,
+.calendarLink svg,
+.searchField svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.filters {
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.filters label,
+.fieldSkeleton {
+  display: grid;
+  gap: 0.22rem;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--brand-navy);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.filters .search,
+.fieldSkeleton:first-child {
+  flex: 1 1 9rem;
+}
+
+.filters > :is(label, .fieldSkeleton):nth-child(2) {
+  flex: 0 1 4.75rem;
+}
+
+.filters > :is(label, .fieldSkeleton):nth-child(3) {
+  flex: 0 1 7.5rem;
+}
+
+.filters > :is(label, .fieldSkeleton):nth-child(4) {
+  flex: 0 1 9rem;
+}
+
+.filters > :is(label, .fieldSkeleton):nth-child(5) {
+  flex: 0 1 7.75rem;
+}
+
+.filters > [role="group"] {
+  flex-basis: 100%;
+}
+
+.filters input,
+.filters select {
+  width: 100%;
+  min-height: var(--schedule-control-height);
+  min-width: 0;
+  font-weight: 400;
+}
+
+.filters select {
+  padding-inline: 0.5rem;
+}
+
+.searchField {
+  position: relative;
+}
+
+.searchField svg {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.65rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.searchField input {
+  padding-inline-start: 2rem;
+}
+
+.resultRow p {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.columnLabels,
+.appointment {
+  display: grid;
+  grid-template-columns:
+    minmax(4rem, 0.7fr) minmax(3.8rem, 1.15fr) minmax(4.7rem, 1fr)
+    minmax(5.25rem, 0.85fr) minmax(5.4rem, 0.9fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.columnLabels {
+  border-radius: var(--radius);
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  margin-block-end: -0.75rem;
+}
+
+.appointments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.appointment {
+  min-height: 3.9rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.appointment[data-next="true"] {
+  border-radius: var(--radius);
+  background: var(--pale-teal);
+  box-shadow: inset 3px 0 var(--brand-teal);
+}
+
+.appointment:last-child {
+  border-block-end: 0;
+}
+
+.time,
+.pet,
+.doctor {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  gap: 0.18rem 0.4rem;
+  color: var(--brand-navy);
+  font-size: 0.85rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.time time {
+  white-space: nowrap;
+}
+
+.pet {
+  font-weight: 650;
+}
+
+.doctor {
+  color: var(--muted);
+}
+
+.status :global(.status-badge) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rowActions {
+  gap: 0.25rem;
+  justify-content: end;
+}
+
+.rowActions button {
+  padding-inline: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.checkIn {
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.nowMarker {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.7rem;
+}
+
+.nowMarker::after {
+  flex: 1;
+  border-block-start: 1px solid var(--brand-teal);
+  content: "";
+}
+
+.nowLabel,
+.nextLabel {
+  border-radius: var(--radius);
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.nowLabel {
+  color: var(--primary);
+}
+
+.nextLabel {
+  padding: 0.1rem 0.35rem;
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.scheduleFeedback {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.scheduleFeedback > div {
+  width: 100%;
+}
+
+.schedule[data-view="cards"] .columnLabels {
+  display: none;
+}
+
+.schedule[data-view="cards"] .appointments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.6rem;
+}
+
+.schedule[data-view="cards"] .appointment {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  grid-template-areas: "time status" "pet pet" "doctor doctor" "actions actions";
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.schedule[data-view="cards"] .time {
+  grid-area: time;
+}
+
+.schedule[data-view="cards"] .petEntry {
+  grid-area: pet;
+}
+
+.schedule[data-view="cards"] .doctor {
+  grid-area: doctor;
+}
+
+.schedule[data-view="cards"] .status {
+  grid-area: status;
+}
+
+.schedule[data-view="cards"] .rowActions {
+  grid-area: actions;
+  justify-content: start;
+}
+
+.controlSkeleton,
+.skeletonLabel {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--border);
+}
+
+.controlSkeleton {
+  width: 5rem;
+  height: var(--schedule-control-height);
+}
+
+.skeletonLabel {
+  width: min(100%, 4rem);
+  height: 0.85rem;
+}
+
+.fieldSkeleton {
+  min-width: 0;
+}
+
+.fieldSkeleton .controlSkeleton {
+  width: 100%;
+}
+
+.filterButtonSkeleton {
+  width: 5.5rem;
+}
+
+.skeletonResult {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 0.9rem 0.5rem;
+  min-height: 1.25rem;
+}
+
+.skeletonResult ~ .appointments {
+  margin-block-start: 0.85rem;
+}
+
+@media (max-width: 620px) {
+  .schedule {
+    --schedule-control-height: 44px;
+    padding: 0.8rem;
+  }
+
+  .schedule :is(button, .calendarLink, .pet, a:global(.button)) {
+    min-height: var(--schedule-control-height);
+  }
+
+  .filters > :is(label, .fieldSkeleton):nth-child(n) {
+    flex: 1 1 7rem;
+  }
+
+  .filters > :is(.search, .fieldSkeleton):first-child {
+    flex-basis: 100%;
+  }
+
+  .columnLabels {
+    display: none;
+  }
+
+  .schedule .appointment {
+    grid-template-areas: "time status" "pet pet" "doctor doctor" "actions actions";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .schedule .time {
+    grid-area: time;
+  }
+
+  .schedule .petEntry {
+    grid-area: pet;
+  }
+
+  .schedule .doctor {
+    grid-area: doctor;
+  }
+
+  .schedule .status {
+    grid-area: status;
+  }
+
+  .schedule .rowActions {
+    grid-area: actions;
+    justify-content: start;
+  }
+}

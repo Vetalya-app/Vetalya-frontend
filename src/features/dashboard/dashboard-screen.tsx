@@ -1,22 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import {
-  Bell,
-  CalendarDays,
-  Clipboard,
-  MapPin,
-  PawPrint,
-  Plus,
-  Stethoscope,
-} from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { CalendarDays, MapPin, PawPrint, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PermissionGuard } from "@/components/layout/guards";
-import {
-  EmptyState,
-  ErrorState,
-  LoadingSkeleton,
-} from "@/components/ui/feedback";
+import { ErrorState } from "@/components/ui/feedback";
+import { PageHeader } from "@/components/ui/structure";
 import type { ResourceRecord } from "@/contracts/records";
 import { appointmentStatusWrite } from "@/features/appointments/appointment-status";
 import { useAppointments } from "@/features/appointments/use-appointments";
@@ -28,7 +17,6 @@ import { RecordForm } from "@/features/records/record-form";
 import { canCheckIn } from "@/features/records/record-rules";
 import {
   useRecordAccess,
-  useRecords,
   useWriteRecord,
 } from "@/features/records/use-records";
 import {
@@ -39,6 +27,8 @@ import {
   isAppointmentDate,
 } from "@/lib/formatting/appointment-date";
 import { useWorkspace } from "@/providers/workspace-provider";
+import { nextAppointmentId } from "./dashboard-data";
+import { DashboardRail } from "./dashboard-rail";
 import { DashboardSummary } from "./dashboard-summary";
 import { TodaySchedule } from "./today-schedule";
 import styles from "./dashboard.module.css";
@@ -63,41 +53,6 @@ function useClinicClock() {
   return new Date(timestamp);
 }
 
-function RecentActivity() {
-  const result = useRecords("notifications", { pageSize: 4 });
-
-  return (
-    <section className={styles.activity} aria-labelledby="recent-activity">
-      <div className={styles.asideHeader}>
-        <h2 id="recent-activity">Recent activity</h2>
-        <p>Organization notifications</p>
-      </div>
-      {result.isPending ? (
-        <LoadingSkeleton label="Loading activity" />
-      ) : result.error ? (
-        <ErrorState error={result.error} retry={() => void result.refetch()} />
-      ) : result.data.items.length > 0 ? (
-        <ul className={styles.activityItems}>
-          {result.data.items.map(({ id, values }) => (
-            <li key={id}>
-              <Bell size={16} aria-hidden="true" />
-              <div>
-                <strong>{values.title}</strong>
-                <p>{values.details}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState title="No recent activity" />
-      )}
-      <Link className={styles.activityLink} href="/notifications">
-        View notifications
-      </Link>
-    </section>
-  );
-}
-
 export function DashboardScreen() {
   return (
     <PermissionGuard permission="dashboard.read">
@@ -107,16 +62,25 @@ export function DashboardScreen() {
 }
 
 function ClinicOverview() {
-  const { membership, scope } = useWorkspace();
+  const { membership, scope, userName } = useWorkspace();
   const clock = useClinicClock();
   const today = appointmentToday(clock);
   const now = appointmentClockTime(clock);
+  const greeting =
+    now < "12:00"
+      ? "Good morning"
+      : now < "17:00"
+        ? "Good afternoon"
+        : "Good evening";
   const location =
     scope?.kind === "workspace"
       ? membership?.locations.find((entry) => entry.id === scope.locationId)
       : undefined;
   const [editor, setEditor] = useState<Editor>();
   const [details, setDetails] = useState<ResourceRecord>();
+  const detailsTrigger = useRef<HTMLElement | null>(null);
+  const editorTrigger = useRef<HTMLElement | null>(null);
+  const bookAction = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState<{
     message: ReactNode;
     destination?: { href: string; label: string };
@@ -124,9 +88,6 @@ function ClinicOverview() {
   const [scheduleControls, updateSchedule] = useScheduleControls("dashboard");
   const bookingAccess = useRecordAccess("appointments");
   const petAccess = useRecordAccess("pets");
-  const consultationAccess = useRecordAccess("consultations");
-  const prescriptionAccess = useRecordAccess("prescriptions");
-  const notificationAccess = useRecordAccess("notifications");
   const appointments = useAppointments();
   const transition = useWriteRecord("appointments");
   const allRecords = appointments.data ?? [];
@@ -138,10 +99,31 @@ function ClinicOverview() {
   const unscheduled = allRecords.filter(
     ({ values }) => !isAppointmentDate(values.date),
   ).length;
-  const clinicalActions =
-    consultationAccess.create || prescriptionAccess.create;
+  const nextId = nextAppointmentId(scheduledToday, now);
+
+  useEffect(() => {
+    if (editor || !editorTrigger.current) return;
+    const trigger = editorTrigger.current;
+    editorTrigger.current = null;
+    if (document.activeElement !== document.body) return;
+    if (trigger.isConnected) trigger.focus();
+    else bookAction.current?.focus();
+  }, [editor]);
+
+  function openDetails(record: ResourceRecord) {
+    const activeElement = document.activeElement;
+    detailsTrigger.current =
+      activeElement instanceof HTMLElement ? activeElement : null;
+    setDetails(record);
+  }
 
   function openEditor(next: Editor) {
+    const activeElement = document.activeElement;
+    editorTrigger.current = next.record
+      ? detailsTrigger.current
+      : activeElement instanceof HTMLElement
+        ? activeElement
+        : null;
     setNotice(undefined);
     setDetails(undefined);
     setEditor(next);
@@ -218,43 +200,57 @@ function ClinicOverview() {
   return (
     <div className={styles.dashboard}>
       <div className={styles.header}>
-        <div>
-          <p className={styles.scope}>
-            <MapPin size={15} aria-hidden="true" />
-            {[membership?.name, location?.name].filter(Boolean).join(" · ")}
-          </p>
-          <h1>Clinic overview</h1>
-          <p className={styles.date}>
-            <CalendarDays size={15} aria-hidden="true" />
-            <time dateTime={today}>{formatAppointmentDate(today)}</time>
-          </p>
-        </div>
-        {(bookingAccess.create || petAccess.create) && (
-          <div className={styles.headerActions}>
-            {bookingAccess.create && (
-              <button
-                type="button"
-                className="primary"
-                onClick={() => openEditor({ resource: "appointments" })}
-              >
-                <Plus size={17} aria-hidden="true" />
-                Book appointment
-              </button>
-            )}
-            {petAccess.create && (
-              <button
-                type="button"
-                onClick={() => openEditor({ resource: "pets" })}
-              >
-                <PawPrint size={16} aria-hidden="true" />
-                Register Pet
-              </button>
-            )}
-          </div>
-        )}
+        <PageHeader
+          title="Clinic overview"
+          description={
+            <>
+              <span className={styles.greeting}>
+                {userName ? `${greeting}, ${userName}` : greeting}
+              </span>
+              <span className={styles.headerContext}>
+                <span>
+                  <CalendarDays size={16} aria-hidden="true" />
+                  <time dateTime={today}>{formatAppointmentDate(today)}</time>
+                </span>
+                {location && (
+                  <span>
+                    <MapPin size={16} aria-hidden="true" />
+                    {location.name}
+                  </span>
+                )}
+              </span>
+            </>
+          }
+          action={
+            (bookingAccess.create || petAccess.create) && (
+              <div className={styles.headerActions}>
+                {bookingAccess.create && (
+                  <button
+                    ref={bookAction}
+                    type="button"
+                    className="primary"
+                    onClick={() => openEditor({ resource: "appointments" })}
+                  >
+                    <Plus size={17} aria-hidden="true" />
+                    Book appointment
+                  </button>
+                )}
+                {petAccess.create && (
+                  <button
+                    type="button"
+                    onClick={() => openEditor({ resource: "pets" })}
+                  >
+                    <PawPrint size={16} aria-hidden="true" />
+                    Register Pet
+                  </button>
+                )}
+              </div>
+            )
+          }
+        />
       </div>
       {notice && (
-        <div className={styles.notice} role="status">
+        <div className={`notice ${styles.notice}`} role="status">
           <span>{notice.message}</span>
           {notice.destination && (
             <Link href={notice.destination.href}>
@@ -263,22 +259,30 @@ function ClinicOverview() {
           )}
         </div>
       )}
-      {bookingAccess.read && appointments.isSuccess && (
-        <DashboardSummary
-          today={today}
-          now={now}
-          records={scheduledToday}
-          unscheduled={unscheduled}
-        />
-      )}
+      {bookingAccess.read &&
+        (appointments.isSuccess || appointments.isPending) && (
+          <DashboardSummary
+            today={today}
+            records={scheduledToday}
+            unscheduled={unscheduled}
+            isLoading={appointments.isPending}
+          />
+        )}
       <div className={styles.workspace}>
         {bookingAccess.read && (
           <TodaySchedule
             today={today}
+            now={now}
+            nextId={nextId}
             records={scheduledToday}
             controls={scheduleControls}
             onControls={updateSchedule}
-            onOpen={setDetails}
+            onOpen={openDetails}
+            onBook={
+              bookingAccess.create
+                ? () => openEditor({ resource: "appointments" })
+                : undefined
+            }
             onCheckIn={bookingAccess.update ? checkIn : undefined}
             pendingId={
               transition.isPending && transition.variables?.kind === "update"
@@ -286,14 +290,10 @@ function ClinicOverview() {
                 : undefined
             }
             isReady={appointments.isSuccess}
+            isLoading={appointments.isPending}
             feedback={
-              (appointments.isPending ||
-                appointments.error ||
-                transition.error) && (
+              (appointments.error || transition.error) && (
                 <>
-                  {appointments.isPending && (
-                    <LoadingSkeleton label="Loading today’s appointments" />
-                  )}
                   {appointments.error && (
                     <ErrorState
                       error={appointments.error}
@@ -306,40 +306,14 @@ function ClinicOverview() {
             }
           />
         )}
-        {(notificationAccess.read || clinicalActions) && (
-          <aside
-            className={styles.sidebar}
-            aria-label="Clinic activity and actions"
-          >
-            {notificationAccess.read && <RecentActivity />}
-            {clinicalActions && (
-              <section
-                className={styles.clinical}
-                aria-labelledby="clinical-actions"
-              >
-                <h2 id="clinical-actions">Clinical actions</h2>
-                {consultationAccess.create && (
-                  <button
-                    type="button"
-                    onClick={() => openEditor({ resource: "consultations" })}
-                  >
-                    <Stethoscope size={16} aria-hidden="true" />
-                    Start consultation
-                  </button>
-                )}
-                {prescriptionAccess.create && (
-                  <button
-                    type="button"
-                    onClick={() => openEditor({ resource: "prescriptions" })}
-                  >
-                    <Clipboard size={16} aria-hidden="true" />
-                    Draft prescription
-                  </button>
-                )}
-              </section>
-            )}
-          </aside>
-        )}
+        <DashboardRail
+          today={today}
+          appointments={scheduledToday}
+          appointmentsReady={appointments.isSuccess}
+          appointmentsLoading={appointments.isPending}
+          onStartConsultation={() => openEditor({ resource: "consultations" })}
+          onDraftPrescription={() => openEditor({ resource: "prescriptions" })}
+        />
       </div>
       {details && (
         <AppointmentDetails

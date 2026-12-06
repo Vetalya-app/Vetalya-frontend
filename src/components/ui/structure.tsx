@@ -6,7 +6,7 @@ export function PageHeader({
   action,
 }: {
   title: string;
-  description?: string;
+  description?: ReactNode;
   action?: ReactNode;
 }) {
   return (
@@ -24,15 +24,17 @@ export function Panel({
   title,
   children,
   action,
+  headingId,
 }: {
   title: string;
   children: ReactNode;
   action?: ReactNode;
+  headingId?: string;
 }) {
   return (
-    <section className="panel">
+    <section className="panel" aria-labelledby={headingId}>
       <div className="panel-head">
-        <h2>{title}</h2>
+        <h2 id={headingId}>{title}</h2>
         {action}
       </div>
       {children}

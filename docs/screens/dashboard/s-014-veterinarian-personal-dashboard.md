@@ -15,7 +15,7 @@
 
 **Baseline.** Generic clinic overview for every role.
 
-**Current clinical workflow.** Veterinarians can use the [Clinic overview](s-013-clinic-overview.md) and its veterinarian filter to review bookings in the active location. Existing consultation and prescription draft actions remain available with their respective create permissions. The dedicated personal view below remains proposed.
+**Current clinical workflow.** Veterinarians can use the [Clinic overview](s-013-clinic-overview.md) and its veterinarian filter to review bookings in the active location. The overview previews location consultation and prescription drafts with the existing read grants. Authorized veterinarians can continue a verified linked consultation in the demo Pet chart and start new clinical records from Quick actions. The dedicated personal agenda below needs verified veterinarian assignments from the service.
 
 ## Business purpose
 

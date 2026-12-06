@@ -1,21 +1,21 @@
-# Daily activity
+# Recent notices
 
 ## Screen identification
 
-| Field                 | Value                                         |
-| --------------------- | --------------------------------------------- |
-| Screen ID             | S-016                                         |
-| Screen name           | Daily activity                                |
-| Module                | Dashboard                                     |
-| Route                 | `/dashboard`                                  |
-| Presentation          | Recent activity section                       |
-| Implementation file   | `src/features/dashboard/dashboard-screen.tsx` |
-| Implementation status | Implemented demo subset                       |
-| Release phase         | Phase 2 target sequence                       |
+| Field                 | Value                                       |
+| --------------------- | ------------------------------------------- |
+| Screen ID             | S-016                                       |
+| Screen name           | Recent notices                              |
+| Module                | Dashboard                                   |
+| Route                 | `/dashboard`                                |
+| Presentation          | Recent notices section                      |
+| Implementation file   | `src/features/dashboard/dashboard-rail.tsx` |
+| Implementation status | Implemented demo subset                     |
+| Release phase         | Phase 2 target sequence                     |
 
 **Baseline.** Hardcoded activity entries.
 
-**Current demo.** The smaller **Recent activity** panel uses existing notifications for the active organization.
+**Current demo.** The smaller **Recent notices** panel uses existing notifications for the active organization.
 
 ## Business purpose and access
 
@@ -40,7 +40,7 @@ Read the `notifications` resource from the current organization through the scop
 
 ## Responsive behavior and accessibility
 
-Recent activity uses the smaller desktop panel and stacks beneath the schedule at phone widths. Controls are labeled and keyboard-operable. Visible text conveys the notification title and details.
+Recent notices uses the smaller desktop panel and stacks beneath the schedule at phone widths. Controls are labeled and keyboard-operable. Visible text conveys the notification title and details.
 
 ## Acceptance criteria
 

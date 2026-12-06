@@ -25,13 +25,13 @@ The Pets directory and its dialogs use `/pets`. Historical screenshots may show 
 
 ## Dashboard
 
-| ID    | Screen                                                                                | Target route or parent | Demo coverage           |
-| ----- | ------------------------------------------------------------------------------------- | ---------------------- | ----------------------- |
-| S-013 | [Clinic overview](dashboard/s-013-clinic-overview.md)                                 | `/dashboard`           | Implemented demo subset |
-| S-014 | [Veterinarian personal dashboard](dashboard/s-014-veterinarian-personal-dashboard.md) | `/dashboard`           | Proposed                |
-| S-015 | [Receptionist dashboard](dashboard/s-015-receptionist-dashboard.md)                   | `/dashboard`           | Proposed                |
-| S-016 | [Daily activity](dashboard/s-016-daily-activity.md)                                   | `/dashboard`           | Implemented demo subset |
-| S-017 | [Pending actions](dashboard/s-017-pending-actions.md)                                 | `/dashboard`           | Proposed                |
+| ID    | Screen                                                                                | Target route or parent | Demo coverage                                                                         |
+| ----- | ------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| S-013 | [Clinic overview](dashboard/s-013-clinic-overview.md)                                 | `/dashboard`           | Schedule, linked counts, check-in, role panels, and shared booking and registration   |
+| S-014 | [Veterinarian personal dashboard](dashboard/s-014-veterinarian-personal-dashboard.md) | `/dashboard`           | Location drafts in clinic overview. Personal agenda proposed                          |
+| S-015 | [Receptionist dashboard](dashboard/s-015-receptionist-dashboard.md)                   | `/dashboard`           | Waiting appointments and billing metadata in clinic overview. Queue workflow proposed |
+| S-016 | [Recent notices](dashboard/s-016-daily-activity.md)                                   | `/dashboard`           | Organization notification excerpt                                                     |
+| S-017 | [Pending actions](dashboard/s-017-pending-actions.md)                                 | `/dashboard`           | Shared quick actions in clinic overview. Task queue proposed                          |
 
 ## Appointment management
 

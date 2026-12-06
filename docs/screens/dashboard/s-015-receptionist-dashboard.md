@@ -15,7 +15,7 @@
 
 **Baseline.** Generic clinic overview for every role.
 
-**Current front-desk workflow.** Receptionists use the [Clinic overview](s-013-clinic-overview.md) to review today’s appointments, open a booking, register a pet and check in eligible arrivals. The shared overview applies the selected organization, location and receptionist permissions. The dedicated role-specific view below remains proposed.
+**Current front-desk workflow.** Receptionists use the [Clinic overview](s-013-clinic-overview.md) to review today’s appointments, open a booking, register a Pet and check in eligible arrivals. The shared overview applies the selected organization, location and receptionist permissions. The Waiting room shows today’s Waiting appointments by booked time, and Billing metadata shows an invoice excerpt with the existing read grant. The dedicated queue workflow below needs service data for arrival order and wait times.
 
 ## Business purpose
 

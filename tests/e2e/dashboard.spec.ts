@@ -50,12 +50,21 @@ const schedule = (page: Page) =>
   page.getByRole("region", { name: /today.s schedule/i });
 
 const summary = (page: Page, label: RegExp) =>
-  page.getByRole("link", { name: label });
+  page
+    .getByRole("region", { name: /today.s appointment counts/i })
+    .getByRole("link", { name: label });
 
 async function expectCount(page: Page, label: RegExp, count: number) {
   await expect(summary(page, label)).toHaveAccessibleName(
-    new RegExp(`^${count} ${label.source}$`, label.flags),
+    new RegExp(`^${label.source} ${count}$`, label.flags),
   );
+}
+
+function scheduleRow(page: Page, pet: string) {
+  return schedule(page)
+    .getByRole("list", { name: /today.s appointments/i })
+    .getByRole("listitem")
+    .filter({ hasText: pet });
 }
 
 function appointmentInList(page: Page, pet: string) {
@@ -85,9 +94,9 @@ test("books and checks in a Pet from today's schedule, updating the directory an
   await seedDashboard(page, { [mainScope]: [] });
   await openDemoWorkspace(page, "/dashboard");
 
-  await expectCount(page, /today.s bookings/i, 0);
+  await expectCount(page, /today/i, 0);
   await expectCount(page, /checked in/i, 0);
-  await expectCount(page, /upcoming/i, 0);
+  await expectCount(page, /unscheduled/i, 0);
 
   await page
     .getByRole("button", { name: "Book appointment", exact: true })
@@ -110,8 +119,10 @@ test("books and checks in a Pet from today's schedule, updating the directory an
   await expect(todaysSchedule).toContainText("11:15");
   await expect(todaysSchedule).toContainText("Dr. Saha");
   await expect(todaysSchedule).toContainText("Confirmed");
-  await expectCount(page, /today.s bookings/i, 1);
-  await expectCount(page, /upcoming/i, 1);
+  await expectCount(page, /today/i, 1);
+  await expect(
+    scheduleRow(page, "Quill").getByText("Next", { exact: true }),
+  ).toBeVisible();
 
   await todaysSchedule
     .getByRole("button", { name: "Open appointment: Quill", exact: true })
@@ -119,7 +130,16 @@ test("books and checks in a Pet from today's schedule, updating the directory an
   const details = page.getByRole("dialog", { name: "Appointment details" });
   await expect(details).toContainText("Demo wellness visit");
   await expect(details).toContainText(/17 Dec(?:ember)? 2026/);
-  await details.getByRole("button", { name: "Close", exact: true }).click();
+  await details
+    .getByRole("button", { name: "Edit appointment", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Edit · Appointments" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(
+    todaysSchedule.getByRole("button", { name: "Open appointment: Quill" }),
+  ).toBeFocused();
 
   const checkIn = todaysSchedule.getByRole("button", {
     name: "Check in Quill",
@@ -131,9 +151,14 @@ test("books and checks in a Pet from today's schedule, updating the directory an
     page.getByText("Quill checked in.", { exact: true }),
   ).toBeVisible();
   await expect(checkIn).toHaveCount(0);
-  await expectCount(page, /today.s bookings/i, 1);
+  await expect(
+    todaysSchedule.getByRole("heading", { name: "Today’s schedule" }),
+  ).toBeFocused();
+  await expectCount(page, /today/i, 1);
   await expectCount(page, /checked in/i, 1);
-  await expectCount(page, /upcoming/i, 0);
+  await expect(todaysSchedule.getByText("Next", { exact: true })).toHaveCount(
+    0,
+  );
 
   await summary(page, /checked in/i).click();
   await expect(page).toHaveURL(
@@ -198,16 +223,19 @@ test("filters today's schedule, opens matching lists, and switches clinic locati
   await expect(todaysSchedule).toContainText("Juniper");
   await expect(todaysSchedule).not.toContainText("Birch");
   await expect(todaysSchedule).not.toContainText("Mica");
-  await expectCount(page, /today.s bookings/i, 6);
+  await expectCount(page, /today/i, 6);
   await expectCount(page, /checked in/i, 1);
   await expectCount(page, /waiting/i, 2);
-  await expectCount(page, /upcoming/i, 1);
-  await expect(summary(page, /unscheduled/i)).toBeVisible();
+  await expectCount(page, /unscheduled/i, 1);
   await expect(
-    page.getByRole("heading", { name: "Recent activity" }),
+    page.getByRole("heading", { name: "Recent notices" }),
   ).toBeVisible();
   await expect(
     page.getByText("Milo has checked in", { exact: true }),
+  ).toBeVisible();
+  await expect(todaysSchedule.getByText(/Now.*1:30\s*am IST/i)).toBeVisible();
+  await expect(
+    scheduleRow(page, "Juniper").getByText("Next", { exact: true }),
   ).toBeVisible();
   await captureDashboard(page, "s-013");
 
@@ -220,23 +248,10 @@ test("filters today's schedule, opens matching lists, and switches clinic locati
   await expect(todaysSchedule).toContainText("Mango");
   await expect(todaysSchedule).not.toContainText("Aster");
   await expect(todaysSchedule).not.toContainText("Juniper");
-  await expectCount(page, /today.s bookings/i, 6);
+  await expectCount(page, /today/i, 6);
   await expectCount(page, /waiting/i, 2);
 
-  await summary(page, /upcoming/i).click();
-  await expect(page).toHaveURL(
-    (url) =>
-      url.pathname === "/appointments" &&
-      url.searchParams.get("date") === clinicToday &&
-      url.searchParams.get("status") === "Confirmed" &&
-      url.searchParams.get("from") === "01:30",
-  );
-  await expect(appointmentInList(page, "Juniper")).toBeVisible();
-  await expect(appointmentInList(page, "Clove")).toHaveCount(0);
-  await expect(appointmentInList(page, "Mango")).toHaveCount(0);
-
-  await openOverview(page);
-  await summary(page, /today.s bookings/i).click();
+  await summary(page, /today/i).click();
   await expect(page).toHaveURL(
     (url) =>
       url.pathname === "/appointments" &&
@@ -283,7 +298,7 @@ test("filters today's schedule, opens matching lists, and switches clinic locati
     .selectOption({ label: "Pune East" });
   await expect(todaysSchedule).toContainText("Pepper");
   await expect(todaysSchedule).not.toContainText("Mango");
-  await expectCount(page, /today.s bookings/i, 1);
+  await expectCount(page, /today/i, 1);
 });
 
 test("keeps the phone schedule readable and preserves read-only access", async ({
@@ -322,10 +337,24 @@ test("keeps the phone schedule readable and preserves read-only access", async (
   await expect(register).toBeVisible();
   await expect(open).toBeVisible();
   await expect(checkIn).toBeVisible();
-  await register.click();
+  const view = todaysSchedule.getByRole("combobox", { name: "View" });
+  await expect(view).toHaveValue("cards");
+  await view.selectOption({ label: "List" });
+  await expect(open).toBeVisible();
+  await view.selectOption({ label: "Cards" });
+  await expect(
+    page.getByRole("button", { name: "Open navigation" }),
+  ).toBeVisible();
+  for (const action of [book, register, open, checkIn, view]) {
+    expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  await register.focus();
+  await page.keyboard.press("Enter");
   const petForm = page.getByRole("dialog", { name: "Add · Pets" });
   await expect(petForm.getByLabel("Pet", { exact: true })).toBeVisible();
-  await petForm.getByRole("button", { name: "Close", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(petForm).toBeHidden();
+  await expect(register).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
@@ -334,7 +363,11 @@ test("keeps the phone schedule readable and preserves read-only access", async (
   await page
     .getByLabel("Demo scenario")
     .selectOption({ label: "Subscription expired" });
+  await expect(
+    page.getByText("Subscription expired. This workspace is read-only."),
+  ).toBeVisible();
   await expect(open).toBeVisible();
+  await expectCount(page, /waiting/i, 1);
   await expect(book).toHaveCount(0);
   await expect(register).toHaveCount(0);
   await expect(checkIn).toHaveCount(0);
@@ -354,4 +387,150 @@ test("keeps the phone schedule readable and preserves read-only access", async (
   await expect(book).toHaveCount(0);
   await expect(register).toHaveCount(0);
   await expect(checkIn).toHaveCount(0);
+});
+
+test("keeps role panels scoped and links to existing clinic records", async ({
+  page,
+}) => {
+  await seedDashboard(page, {
+    [mainScope]: [
+      appointment("Aster", { date: clinicToday, status: "Waiting" }),
+    ],
+    [eastScope]: [
+      appointment("Pepper", { date: clinicToday, status: "Waiting" }),
+    ],
+  });
+  await openDemoWorkspace(page, "/dashboard");
+
+  const role = page.getByLabel("Demo role");
+  const waitingRoom = page.getByRole("region", { name: "Waiting room" });
+  const workload = page.getByRole("region", { name: "Veterinarian workload" });
+  const billing = page.getByRole("region", { name: "Billing metadata" });
+  const drafts = page.getByRole("region", { name: "Location drafts" });
+  const notices = page.getByRole("region", { name: "Recent notices" });
+
+  await expect(workload).toContainText("Dr. Mehta");
+  for (const width of [1440, 1024, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(schedule(page)).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+
+  await role.selectOption({ label: "Clinic manager" });
+  await expect(workload).toContainText("Dr. Mehta");
+
+  await role.selectOption({ label: "Receptionist" });
+  await expect(waitingRoom).toContainText("Aster");
+  await expect(
+    waitingRoom.getByRole("link", { name: "View waiting appointments" }),
+  ).toHaveAttribute("href", /date=2026-12-17&status=Waiting/);
+  await expect(
+    billing.getByRole("link", { name: "View billing" }),
+  ).toHaveAttribute("href", /^\/billing/);
+  await expect(drafts).toHaveCount(0);
+  await expect(workload).toHaveCount(0);
+
+  await page
+    .getByRole("combobox", { name: "Location", exact: true })
+    .selectOption({ label: "Pune East" });
+  await expect(waitingRoom).toContainText("Pepper");
+  await expect(waitingRoom).not.toContainText("Aster");
+  await expect(notices).toContainText("Milo has checked in");
+  await page
+    .getByRole("combobox", { name: "Location", exact: true })
+    .selectOption({ label: "Pune Main" });
+  await role.selectOption({ label: "Veterinarian" });
+  await expect(
+    drafts.getByRole("link", { name: "View consultations" }),
+  ).toHaveAttribute("href", /^\/consultations/);
+  await expect(
+    drafts.getByRole("link", { name: "View prescriptions" }),
+  ).toHaveAttribute("href", /^\/prescriptions/);
+  await drafts
+    .getByRole("link", { name: "Continue consultation for Bruno" })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Continue consultation", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Back to dashboard" }).click();
+  await expect(drafts).toBeVisible();
+  await expect(billing).toHaveCount(0);
+  await expect(workload).toHaveCount(0);
+
+  await role.selectOption({ label: "Veterinary assistant" });
+  await expect(schedule(page)).toContainText("Aster");
+  await expect(notices).toBeVisible();
+  await expect(billing).toHaveCount(0);
+  await expect(drafts).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Start consultation" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Check in Aster" }),
+  ).toHaveCount(0);
+});
+
+test("recovers from filtered, empty, and failed schedule reads", async ({
+  page,
+}) => {
+  await seedDashboard(page, {
+    [mainScope]: [appointment("Quill", { date: clinicToday })],
+  });
+  await openDemoWorkspace(page, "/dashboard");
+  const todaysSchedule = schedule(page);
+  const scenario = page.getByLabel("Demo scenario");
+  const search = todaysSchedule.getByRole("searchbox", {
+    name: "Search schedule",
+  });
+
+  await search.fill("No such Pet");
+  await expect(
+    todaysSchedule.getByText("No appointments match these filters"),
+  ).toBeVisible();
+  await expectCount(page, /today/i, 1);
+  await todaysSchedule.getByRole("button", { name: "Clear filters" }).click();
+  await expect(todaysSchedule).toContainText("Quill");
+
+  await scenario.selectOption({ label: "Slow response" });
+  await expect(
+    todaysSchedule.getByText("Loading today’s appointments…"),
+  ).toBeAttached();
+  await expect(todaysSchedule).toContainText("Quill");
+
+  await scenario.selectOption({ label: "Empty dataset" });
+  await expect(
+    todaysSchedule.getByText("No appointments scheduled for today"),
+  ).toBeVisible();
+  await expectCount(page, /today/i, 0);
+  await expect(
+    todaysSchedule.getByRole("button", { name: "Book appointment for today" }),
+  ).toBeEnabled();
+
+  await scenario.selectOption({ label: "Server error" });
+  await expect(todaysSchedule.getByRole("alert")).toContainText(
+    "Service unavailable",
+  );
+  await todaysSchedule.getByRole("button", { name: "Try again" }).click();
+  await expect(todaysSchedule.getByRole("alert")).toContainText(
+    "Service unavailable",
+  );
+  await expect(todaysSchedule).not.toContainText("Quill");
+
+  await scenario.selectOption({ label: "Forbidden" });
+  await expect(todaysSchedule.getByRole("alert")).toContainText(
+    "Access denied",
+  );
+  await expect(todaysSchedule).not.toContainText("Quill");
+  await scenario.selectOption({ label: "Success" });
+  await expect(todaysSchedule).toContainText("Quill");
+
+  await page.getByLabel("Demo role").selectOption({ label: "Platform admin" });
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("heading", { name: "Access denied" }),
+  ).toBeVisible();
+  await expect(todaysSchedule).toHaveCount(0);
 });

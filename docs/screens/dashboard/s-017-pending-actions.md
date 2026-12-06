@@ -13,7 +13,7 @@
 | Implementation status | Proposed                                                   |
 | Release phase         | Phase 2 target sequence                                    |
 
-**Baseline.** Quick actions without a pending task queue.
+**Current demo.** Quick actions opens the existing consultation and prescription forms when the active role has create access. The task queue below needs its own service data.
 
 ## Business purpose
 

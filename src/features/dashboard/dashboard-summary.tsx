@@ -1,88 +1,78 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  CalendarCheck,
-  CalendarDays,
-  CircleCheck,
-  Clock3,
-  Timer,
-} from "lucide-react";
+import { CalendarDays, CalendarMinus, CircleCheck, Timer } from "lucide-react";
+import { StatCard } from "@/components/ui/structure";
 import type { ResourceRecord } from "@/contracts/records";
-import { isAppointmentTime } from "@/lib/formatting/appointment-date";
+import { dashboardSummaryCounts } from "./dashboard-data";
 import styles from "./dashboard.module.css";
 
 export function DashboardSummary({
   today,
-  now,
   records,
   unscheduled,
+  isLoading,
 }: {
   today: string;
-  now: string;
   records: ResourceRecord[];
   unscheduled: number;
+  isLoading: boolean;
 }) {
+  const counts = dashboardSummaryCounts(records, unscheduled);
+  const day = `/appointments?date=${today}`;
   const summaries = [
+    { title: "Today", count: counts.today, href: day, Icon: CalendarDays },
     {
-      title: "Today’s bookings",
-      count: records.length,
-      params: { date: today },
-      icon: CalendarDays,
+      title: "Waiting",
+      count: counts.waiting,
+      href: `${day}&status=Waiting`,
+      Icon: Timer,
     },
     {
       title: "Checked in",
-      count: records.filter(({ values }) => values.status === "Checked in")
-        .length,
-      params: { date: today, status: "Checked in" },
-      icon: CircleCheck,
+      count: counts.checkedIn,
+      href: `${day}&status=Checked%20in`,
+      Icon: CircleCheck,
     },
     {
-      title: "Waiting",
-      count: records.filter(({ values }) => values.status === "Waiting").length,
-      params: { date: today, status: "Waiting" },
-      icon: Timer,
-    },
-    {
-      title: "Upcoming",
-      count: records.filter(
-        ({ values }) =>
-          values.status === "Confirmed" &&
-          isAppointmentTime(values.time) &&
-          values.time >= now,
-      ).length,
-      params: { date: today, status: "Confirmed", from: now },
-      icon: Clock3,
+      title: "Unscheduled",
+      count: counts.unscheduled,
+      href: "/appointments?date=unscheduled",
+      Icon: CalendarMinus,
     },
   ];
 
   return (
     <section className={styles.summary} aria-label="Today’s appointment counts">
-      <div className={styles.summaryGrid}>
-        {summaries.map(({ title, count, icon: Icon, params }) => (
-          <Link
+      {isLoading && (
+        <span className="sr-only" role="status">
+          Loading appointment counts…
+        </span>
+      )}
+      {summaries.map(({ title, count, href, Icon }) => {
+        const card = (
+          <StatCard
+            label={title}
+            value={isLoading ? "" : count}
+            icon={<Icon size={19} aria-hidden="true" />}
+          />
+        );
+        return isLoading ? (
+          <div
+            className={styles.summaryPlaceholder}
             key={title}
-            className={styles.summaryItem}
-            href={`/appointments?${new URLSearchParams(Object.entries(params))}`}
+            aria-hidden="true"
           >
-            <div className={styles.summaryIcons} aria-hidden="true">
-              <span>
-                <Icon size={17} />
-              </span>
-              <ArrowUpRight size={15} />
-            </div>
-            <strong>{count}</strong>
-            <span>{title}</span>
+            {card}
+          </div>
+        ) : (
+          <Link
+            className={`stat-link ${styles.summaryLink}`}
+            href={href}
+            key={title}
+          >
+            {card}
           </Link>
-        ))}
-      </div>
-      <Link
-        className={styles.unscheduled}
-        href="/appointments?date=unscheduled"
-      >
-        <CalendarCheck aria-hidden="true" size={15} />
-        Unscheduled <span>({unscheduled})</span>
-        <ArrowUpRight aria-hidden="true" size={14} />
-      </Link>
+        );
+      })}
     </section>
   );
 }
